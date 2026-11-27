@@ -105,3 +105,24 @@ These interfaces reflect the current source contract. Asynchronous synchronizati
 Applications that need stage swimlanes, branch paths, and round history can add project pipelines alongside task integration. Existing business engines synchronize facts through a Provider while retaining control. Platform-coordinated processes integrate through templates and execution adapters. Applications still own domain decisions, readable labels, icons, and business entries; shared capabilities cover execution ownership, persistence, queries, and interaction. See [Configuration and applications](../pipelines/configuration-and-apps).
 
 When building a binding, select its execution authority and validate the configuration before saving. For field ranges, an SDK example and runtime diagnostic codes, see the [project task and pipeline configuration reference](../pipelines/configuration-reference).
+
+### Write evidence for an approver
+
+A plugin returns the requested version of its evidence as JSON from `ProjectPipelineEvidenceResolver.read()`. For object evidence, the human approval panel and the **Evidence versions** tab display properties and arrays as nested lists and render the following string fields as Markdown. Both fields are optional at the platform level. A plugin can require a summary in its own result schema.
+
+| Field | What the node supplies |
+| --- | --- |
+| `summary` | One or two sentences stating the finding and what still needs a decision. Use this field alone for a short assessment. |
+| `markdown` | Supporting details when the decision needs more explanation, such as a comparison or a list of open questions. Keep amounts, quantities and source IDs in their own structured fields. |
+
+For example, a contract review node might return this evidence object.
+
+```json
+{
+  "summary": "The contract specifies **IP67**. The parts it covers still need confirmation.",
+  "markdown": "- The contract leaves connector coverage open.\n- The draft clarification limits coverage to the motor housing assembly.",
+  "evidenceIds": ["CON-1201", "CLR-1201"]
+}
+```
+
+Tool input and stored evidence can use different field names. For example, the Margin Improvement Assistant supplies `assessment` to its `finalize` tool. The plugin saves it as `content.summary` in the evidence entity's JSONB column and returns the `content` object on read. To have an Assistant write a longer explanation, describe an optional `markdown` string in the tool input schema, declare it in the result schema, and save the supplied value as `content.markdown`. The same JSONB column accommodates the new field, and older versions remain readable as originally saved.
