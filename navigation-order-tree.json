@@ -240,7 +240,8 @@
               "pages": [
                 "index",
                 "executions-and-history",
-                "configuration-and-apps"
+                "configuration-and-apps",
+                "configuration-reference"
               ]
             },
             {

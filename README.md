@@ -311,10 +311,11 @@ from Sites. Keep the catalog, overview and bilingual navigation aligned.
 ## Projects & Tasks product documentation
 
 AI → Projects & Tasks (项目与任务) is a separate tab immediately after Agent.
-The 16 pages under each `{language}/ai/projects/` tree cover the overview,
+The pages under each `{language}/ai/projects/` tree cover the overview,
 quickstart, project types, Assistants and context, members, files, planning,
 task views, execution and acceptance, group collaboration, plugin app integration,
-schedules and troubleshooting.
+schedules and troubleshooting. Keep project task and pipeline execution settings in
+`pipelines/configuration-reference.mdx`, including field names, units, scope and SDK examples.
 Keep the English and Chinese paths and navigation order aligned.
 
 The **Plugin App Integration / 插件应用集成** group under `plugin-apps/` contains

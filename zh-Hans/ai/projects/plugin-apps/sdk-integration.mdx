@@ -103,3 +103,5 @@ async function requestTaskSync(
 ## 接入项目流水线
 
 需要阶段泳道、分支路径和轮次追溯的应用，可以在任务集成基础上接入项目流水线。已有业务引擎通过 Provider 同步事实并保留推进权；平台协调的流程通过模板和执行适配器接入。领域判断、中文标签、图标与业务入口仍由应用提供，公共层负责执行归属、持久化、查询和交互。参见[配置与应用接入](../pipelines/configuration-and-apps)。
+
+构建模板绑定时，按字段区分平台和 Provider 的执行职责，并在保存前校验。字段范围、SDK 示例和运行诊断码见[项目任务与流水线配置参考](../pipelines/configuration-reference)。

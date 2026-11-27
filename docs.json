@@ -409,7 +409,8 @@
                     "pages": [
                       "en/ai/projects/pipelines/index",
                       "en/ai/projects/pipelines/executions-and-history",
-                      "en/ai/projects/pipelines/configuration-and-apps"
+                      "en/ai/projects/pipelines/configuration-and-apps",
+                      "en/ai/projects/pipelines/configuration-reference"
                     ]
                   },
                   {
@@ -1370,7 +1371,8 @@
                     "pages": [
                       "zh-Hans/ai/projects/pipelines/index",
                       "zh-Hans/ai/projects/pipelines/executions-and-history",
-                      "zh-Hans/ai/projects/pipelines/configuration-and-apps"
+                      "zh-Hans/ai/projects/pipelines/configuration-and-apps",
+                      "zh-Hans/ai/projects/pipelines/configuration-reference"
                     ]
                   },
                   {

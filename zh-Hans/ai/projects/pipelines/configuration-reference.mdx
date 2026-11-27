@@ -1,0 +1,133 @@
+---
+title: "项目任务与流水线配置参考"
+description: "配置单次任务时限、流水线总时长、并发、尝试次数、人工审批和模型预算，使用插件 SDK 校验绑定并定位受阻节点。"
+---
+
+## 应该在哪里改
+
+| 要调整什么 | 配置入口 | 对何时的工作生效 |
+| --- | --- | --- |
+| 一次任务开发或验收最多运行多久 | **项目配置 → 类型配置 → 单次任务执行上限（秒）**。项目类型声明此字段时可见 | 保存后的新执行尝试，受租户策略上限约束 |
+| 一条流水线从启动到派发最后一步可以经过多久 | 平台协调模板的 `binding.limits.runTimeoutMinutes`，可选，单位为分钟 | 新运行省略此项即无总时限。设置后，人工审批、跨夜和周末的等待都计时 |
+| 哪个 Assistant 执行、谁能审批、使用哪些业务参数 | **项目任务 → 流水线 → 配置流水线**展示模板开放的选项。使用组织安装配置的应用，在应用详情中设置本组织的审批人等选项 | 保存项目绑定后，从应用业务入口启动。审批操作还会校验实际用户权限 |
+| 技术重试、并行派发、业务返工轮次及原生模型预算 | 插件的绑定和模板。模板可单独开放模型预算表单 | 新运行采用保存的绑定。支持预算调整的实例可单独提高 token 总额 |
+
+### 调整单次任务时限
+
+在有管理权限且未归档的项目里打开**项目配置 → 类型配置**。例如，填入 `7200` 允许新的开发或验收尝试最多运行 2 小时。项目类型可以用 `projectTaskConfigurationSchema()` 声明标准字段 `taskExecutionMaxDurationSeconds`。可填整数 60–86,400 秒；留空时采用项目类型声明的默认值，类型也未指定时继承租户默认值。最终以返回的 `taskExecution.effectiveMaxDurationSeconds` 为准。
+
+集成方可在授权的组织和项目范围内读取 `GET /api/xpert-project/:id/type-configuration`，查看 `schema`、`values`、`revision` 和 `taskExecution`。修改时将变更合并进读到的 `values`，通过同一路径的 `PUT` 提交完整的 `{ revision, values }`。遇到 HTTP 409 时重新读取、核对改动后再提交，这样能保留其他管理员刚保存的设置。
+
+### 调整跨人工审批的流水线时限
+
+平台协调模式从本次运行的创建时间（`run.createdAt`）起算。若设置了时限，截止时间为创建时间加上 `runTimeoutMinutes` 分钟。协调器准备派发新工作、登记新的执行操作或校验重试与恢复时，若已到达截止时间，就会拒绝继续。已进入队列或正在执行的工作仍按自身的执行规则处理。计时连续经过夜间、周末和人工审批，到下一节点或新一轮时也不会重新起算。若审批可以跨天且业务没有总时限，生成绑定时直接省略该字段。单次任务的执行时限、尝试次数和审批规则仍各自生效。
+
+新版订单全流程证据（`order-evidence`）和经营偏差闭环（`margin-improvement`）生成的绑定均省略总时限，两个模板都显式保留每个业务实例最多 10 轮的策略。升级平台和插件后，用新生成的绑定启动运行，即可跨天等待审批。原有绑定和已启动的运行保留各自的配置。
+
+例如，用旧订单绑定（`240` 分钟）在周五 16:00 启动，周一 09:00 审批，已过 65 小时。审批决定可以保存，但派发下一步时会触发 `RUN_TIME_LIMIT_EXCEEDED`。使用新版默认绑定时，这 65 小时的等待不会耗尽运行时限。旧经营偏差绑定的 `180` 分钟按同一规则计算。
+
+标准**配置流水线**表单仅展示模板开放的选择器、参数和预算项。要调整该时限，插件应在生成项目绑定时写入 `binding.limits.runTimeoutMinutes`。需要让管理员按项目调整时，应用可以声明有单位和范围的配置字段，在服务端读取当前项目范围内的配置，再把该值赋给绑定。只填写同名的 `binding.parameters.runTimeoutMinutes` 不会改变派发期限。
+
+**跨天审批后出现 `RUN_TIME_LIMIT_EXCEEDED` 怎么办？**
+
+1. 打开**项目任务 → 流水线 → 流水线待办**，核对受阻原因。若审批已完成，点击**展开审批后续步骤**，查看下一个节点的执行记录。已保存的审批和仍未派发的后续工作可以同时存在。
+2. 核对审批记录、产物和外部操作回执，避免重复执行。运行使用启动时保存的绑定快照，刷新、重试或在同一运行内开启新轮次都无法延长原期限。
+3. 调整项目绑定，省略总时限或设置足够长的时间，再从应用业务入口启动**新运行**。要在同一实例再次启动，先确认旧运行已结束；若模板设置了轮数上限，还须有可用轮次。若旧运行仍活动，由项目管理者核对后决定是否取消。订单全流程证据演示会复用同一项目已有的实例；要从头演示，可在插件提供新绑定后新建一个制造业订单项目。
+
+## 平台协调流水线的字段
+
+以下路径相对于 `ProjectPipelineConfiguration`。根对象为 `{ schemaVersion: 1, template, binding }`。平台模式要求提供 `binding.limits`，其中并发数和每节点技术尝试次数为必填整数。
+
+| 字段 | 取值或约束 | 运行语义 |
+| --- | --- | --- |
+| `binding.limits.runTimeoutMinutes` | 可选，单位为分钟。填写时须为正安全整数（最大值为 `Number.MAX_SAFE_INTEGER`）。省略即无总时限。`0`、小数和 `null` 均无效 | 从运行创建起连续计时，达到期限即停止新的派发。已派发任务受其自身执行时限约束 |
+| `binding.limits.maxConcurrentExecutions` | 1–100 | 限制协调器同时派发的执行数。有依赖关系的节点仍须等待前置条件 |
+| `binding.limits.maxTechnicalAttemptsPerNode` | 1–20，包含首次尝试 | 限制每个节点的技术尝试次数。普通重试还要求操作声明可重试、上次失败已确认且运行未超时 |
+| `template.roundPolicy.maxRounds` | 可选，填写时为 1–100 的整数。省略即无业务轮数上限 | 按同一实例跨运行累计，首次启动计 1 轮。达到上限后，再开启一轮或在该实例上启动新运行会返回 `ROUND_LIMIT_EXCEEDED` |
+| `binding.roleBindings`、`binding.executorBindings` | 角色须符合 `allowedKinds`，工作节点的 `executorSlot` 须绑定同泳道角色 | `human_gate.candidateRoleKey` 必须解析为 `human`；在当前组织解析审批人，并在执行决策时鉴权 |
+| `binding.parameters` | 以参数名为键的 JSON 对象 | 节点通过 `inputBindings` 从 `parameter` 读取的键都须提供 |
+| `binding.limits.nativeModelBudget` | 可选，同时提供 `maxCalls`、`maxTokens`、`reservationTokens` | 控制宿主原生模型调用的准入。模板须声明 `hostRequirements.features['pipeline.native_model_budget'] = 1` |
+
+平台协调模板仍须声明 `template.roundPolicy`。例如，保留原有的入口节点、返工策略和终止结果，只省略 `maxRounds`，即可在同一实例超过 100 轮后继续处理。返工仍需新的业务输入版本；同一次请求重试会复用已有轮次。若要将已发布模板从限定轮数改为不限轮数，请发布新的模板版本。Provider 模式由业务引擎管理轮次。
+
+下列绑定允许两项工作并行，每个节点最多尝试三次，整条运行没有总时限。若业务要求在 45 天内完成审批和后续派发，可在同一对象中加入 `"runTimeoutMinutes": 64800`。
+
+```json
+{
+  "maxConcurrentExecutions": 2,
+  "maxTechnicalAttemptsPerNode": 3
+}
+```
+
+启用模型预算时，`maxCalls` 为 1–1,000,000 次，`maxTokens` 为 1–1,000,000,000,000，`reservationTokens` 为 1–1,000,000,000 且不能超过总 token 上限。三项均为整数。模板目录声明可以用顶层 `nativeModelBudgetPolicy.maxTokensDefaultSource` 选择 `configuration` 或 `host`，并用 `maximum` 限定新配置的可选范围。交给配置命令的绑定须包含最终解析的数值。调整已有实例的 token 预算时，填写新的**总上限**；原运行显式配置的期限仍然生效。
+
+运维可通过 `XPERT_TASK_EXECUTION_MAX_DURATION_SECONDS` 设置宿主单次任务时限的启动默认值（默认 43,200 秒，范围 60–86,400），通过 `XPERT_PIPELINE_DEFAULT_MAX_TOKENS` 设置选择 `host` 的模板所用 token 默认值（默认 100,000,000，范围 10,000–1,000,000,000,000）。这些默认值用于初始化，已保存的租户策略和绑定有自己的值。
+
+## 插件如何保存并启动
+
+在 `template.executionAuthority` 中选择调度模式。
+
+- **平台协调（`platform`）**。在项目绑定的 `binding.limits` 中配置并发数、尝试次数和可选总时限，由平台检查。
+- **业务引擎调度（`provider`）**。绑定模板中的每个角色，省略 `binding.limits`、`binding.executorBindings` 和 `binding.triggers`。若 Provider 提供超时选项，按其契约在 `binding.providerConfiguration` 或业务引擎中配置。起算点、审批等待是否计时及超时后的恢复方式由该引擎定义。若审批后未继续，在业务工作台查看该引擎记录的状态和回执，按其恢复流程处理。
+
+下例保存平台协调绑定。调用方传入当前项目管理者的可信上下文、已解析的配置及本次保存命令的稳定 UUID。最后一个参数传入 `64800` 时为新运行设置 45 天期限；省略时清除新绑定中的期限，并保留原有的并发数、尝试次数及预算。
+
+```ts
+import {
+  projectPipelineConfigurationSchema,
+  type ProjectPipelineConfiguration
+} from '@xpert-ai/contracts'
+import {
+  ProjectPipelineCommandsRuntimeCapability,
+  ProjectPipelineConfigurationRuntimeCapability,
+  type ProjectPipelineContext,
+  type RuntimeCapabilityRegistry
+} from '@xpert-ai/plugin-sdk'
+
+export async function savePipelineBinding(
+  runtime: RuntimeCapabilityRegistry,
+  context: ProjectPipelineContext,
+  base: ProjectPipelineConfiguration,
+  requestId: string,
+  runTimeoutMinutes?: number
+) {
+  if (base.template.executionAuthority !== 'platform' || !base.binding.limits) {
+    throw new Error('This binding requires a platform-managed template')
+  }
+  const limits = { ...base.binding.limits }
+  if (runTimeoutMinutes === undefined) delete limits.runTimeoutMinutes
+  else limits.runTimeoutMinutes = runTimeoutMinutes
+  const configuration = projectPipelineConfigurationSchema.parse({
+    ...base,
+    binding: {
+      ...base.binding,
+      limits
+    }
+  })
+  const checks = runtime.require(ProjectPipelineConfigurationRuntimeCapability)
+  const result = await checks.check(context, configuration)
+  if (!result.valid) {
+    throw new Error(JSON.stringify(result.issues))
+  }
+  const commands = runtime.require(ProjectPipelineCommandsRuntimeCapability)
+  return commands.configure(context, { requestId, configuration })
+}
+```
+
+1. 保持 `binding.templateRef` 与 `${template.key}@${template.version}` 一致。更新模板图或模板策略时发布新的模板版本。仅调整绑定值时，可以继续引用原版本。
+2. `check` 校验配置与已注册的扩展依赖。即使 `valid` 为真，`runtimeReadiness` 仍为 `not_checked`。验收时还要在目标组织确认实际执行器、审批人及数据源可用。
+3. `configure` 返回 `bindingId` 和 `revision`。同一次保存重试时复用 `requestId`，提交不同配置时使用新的 `requestId`。
+4. 用户从业务入口发起工作时，再调用 `commands.start(context, { bindingId, objectKey, triggerKey, title })`。由应用持久化业务对象键和触发键，同一触发的重试复用这两个键。以相同业务对象启动真正的新运行时使用新的业务触发键。项目上下文由宿主鉴权后传入，避免把租户或组织账号硬编码在模板中。
+
+### 常见诊断码
+
+| 诊断码 | 优先检查 |
+| --- | --- |
+| `RUN_TIME_LIMIT_EXCEEDED` | 从运行创建到尝试派发共经过多久，是否已达到该运行绑定快照中的分钟数 |
+| `ROUND_LIMIT_EXCEEDED` | 核对模板的 `roundPolicy.maxRounds` 和该实例所有运行的累计轮数。确需继续时，通过应用使用允许更多轮次的新模板版本 |
+| `ATTEMPT_LIMIT_EXCEEDED` / `OPERATION_RETRY_UNSAFE` | 节点已有几次尝试、最近回执是否确认失败、操作是否声明支持重试。结果未知时先查执行证据 |
+| `MODEL_BUDGET_EXCEEDED` | 查看实例的模型用量及耗尽的是哪项额度。仅在 token 总额不足且实例支持时提高总额度 |
+| `EXECUTION_LIMITS_REQUIRED` / `PROVIDER_CONTROLS_EXECUTION` | 平台模式的 `limits` 必须包含并发数和每节点尝试次数。Provider 模式须省略整个 `limits` |
+| `HUMAN_BINDING_REQUIRED` / `PARAMETER_NOT_FOUND` | 根据校验结果中的字段路径，补齐人工角色或节点引用的业务参数 |
+
+契约与 SDK 源码见[项目类型配置](https://github.com/xpert-ai/xpert/blob/main/packages/contracts/src/ai/project-type-configuration.model.ts)、[流水线配置 Schema](https://github.com/xpert-ai/xpert/blob/main/packages/contracts/src/ai/project-pipeline/configuration.schema.ts) 和[运行时能力接口](https://github.com/xpert-ai/xpert/blob/main/packages/plugin-sdk/src/lib/project-pipeline/capability.ts)。
