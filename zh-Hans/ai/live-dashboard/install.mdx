@@ -88,7 +88,6 @@ docker compose -p live-dashboard-demo -f docker-compose.yml -f compose.ports.yml
 | --- | --- |
 | Live Dashboard | `@xpert-ai/plugin-live-dashboard@0.7.3` |
 | 文件数据来源 | `@xpert-ai/plugin-analytics-files@0.2.0` |
-| 本机文件 Sandbox | `@xpert-ai/plugin-local-shell-sandbox@0.2.2` |
 | OpenAI 兼容 | `@xpert-ai/plugin-openai-compatible@0.0.10` |
 | DeepSeek | `@xpert-ai/plugin-deepseek@0.1.5` |
 | 通义千问 | `@xpert-ai/plugin-tongyi@0.2.5` |
@@ -153,42 +152,22 @@ HTML / ECharts 看板还需要额外部署兼容的 Browser Runtime Provider，�
 
 | 环境 | 选择 |
 | --- | --- |
-| Linux 服务器，需要隔离执行 | 按官方 [NsJail Runner 部署说明](https://github.com/xpert-ai/xpert/blob/develop/.deploy/nsjail-runner/README.md)部署与 API 配套的 Runner，共享同一个 Sandbox 目录，并配置 `NSJAIL_RUNNER_URL` 和 `NSJAIL_RUNNER_TOKEN` |
-| 单用户本机体验 | 可使用下面的 Local Shell 开发方案；它在 API 所在环境执行命令，不提供 NsJail 的进程隔离 |
+| 容器部署 | 按官方 [NsJail Runner 部署说明](https://github.com/xpert-ai/xpert/blob/develop/.deploy/nsjail-runner/README.md)部署与 API 配套的 Runner，共享同一个 Sandbox 目录，并配置 `NSJAIL_RUNNER_URL` 和 `NSJAIL_RUNNER_TOKEN` |
+| 单用户从源码启动 API | 可选用下文的 Local Shell |
 | HTML 看板 | 无论选择上述哪一种文件后端，都还要单独满足 Browser Runtime 条件 |
 
 在受支持、架构匹配的 Linux 环境部署 NsJail。官方配置中的相对路径以**仓库根目录**为基准；API 与 Runner 的 Sandbox 挂载应指向同一宿主目录，Runner 控制端口仅供 API 访问。
 
-### 3.3 单用户本机体验：Local Shell
+### 3.3 单用户源码启动时使用 Local Shell
 
-Local Shell 适用于自行控制的单用户本地容器，在 API 环境内执行文件操作。
+如果从 Xpert 源码启动 API，可以在 API 的进程环境中设置 `XPERT_LOCAL_SANDBOX_ENABLED=true`，然后重启 API。API 会加载源码仓库中的 Local Shell 插件。启动后，在**设置 → 插件**确认它已加载。
 
-1. 下载 [Local Shell Sandbox 0.2.2 安装包](/downloads/plugins/xpert-ai-plugin-local-shell-sandbox-0.2.2.tar.gz)。
-2. 使用 Default 租户中的 Super Admin，打开 **设置 → 插件 → 安装插件 → 压缩包**。
-3. 上传下载的 `.tar.gz` 文件并完成安装。
-
-然后在 API 的 Compose 环境中加入显式开关，并重新创建 API：
-
-```yaml
-# docker/compose.local-shell.yml
-services:
-  api:
-    environment:
-      XPERT_LOCAL_SANDBOX_ENABLED: "true"
-```
-
-```bash
-# 在克隆仓库的 docker 目录执行；有其他覆盖文件时一并保留
-docker compose -f docker-compose.yml -f compose.local-shell.yml \
-  up -d --no-deps --force-recreate api
-```
-
-等待 API 就绪，并确认插件管理中 **Local Shell Sandbox / 本地 Shell 沙盒** 已加载。下一步初始化应用时使用这个 Sandbox 提供方。
+Local Shell 以 API 进程的操作系统权限执行命令，仅适用于可信的单用户开发环境。
 
 ## 4. 初始化实时看板应用
 
 1. 登录后在左上角选择目标组织，打开 `/explore?catalog=applications`，选择“实时看板”。
-2. 核对初始化清单中的依赖、组织主模型和 Sandbox 提供方。本机体验使用 **Local Shell Sandbox / 本地 Shell 沙盒**。
+2. 核对初始化清单中的依赖、组织主模型和 Sandbox 提供方，确认文件 Sandbox 可用。
 3. 点击**应用到当前组织**，在展开的初始化面板中确认。平台会准备私有配置工作空间、模板依赖和入口助理。
 4. 等待状态就绪，进入“实时看板”助理。
 5. 在聊天输入区下方打开**选择项目 → 新建项目 · 实时看板项目**，填写名称，例如“区域销售演示”。

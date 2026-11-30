@@ -13,6 +13,9 @@ description: "排查生成、保存、图表、筛选、版本和团队分享问
 
 编写文件只是生成过程的一步。HTML 必须通过页面检查并保存为看板草稿。让助理继续检查错误并完成保存，核对实际草稿状态，而不是只看文字回复。
 
+- 如果出现 `DASHBOARD_HTML_VALIDATION_UNAVAILABLE`，请管理员根据后续错误信息检查 Browser Runtime Provider、Binding 和 `sandbox-browser` 队列消费者。参见 [Sandbox Jobs 与 Browser Runtime](/zh-Hans/ai/plugin/sandbox-jobs)。
+- 如果模型报告思考模式下不支持 `tool_choice` 设为 `required` 或对象，请检查当前模型及其模式是否支持强制工具调用。
+
 “已保存草稿”不代表产生新的正式版本。正式版本必须由你在工作台点击“发布草稿”并确认。若卡片未显示，但保存成功，可使用实时看板的搜索选择器重新打开。
 
 ## 图表没有显示，或筛选后旧数据仍在

@@ -13,6 +13,9 @@ If the Assistant asks for a metric definition, period or target source, provide 
 
 Writing a file is only one step. HTML must pass page checks and be saved as a dashboard draft. Ask the Assistant to address the error and complete the save, then check the actual draft rather than only the reply text.
 
+- If you see `DASHBOARD_HTML_VALIDATION_UNAVAILABLE`, ask an administrator to check the Browser Runtime Provider, Binding and `sandbox-browser` queue consumer against the rest of the error message. See [Sandbox Jobs and Browser Runtime](/en/ai/plugin/sandbox-jobs).
+- If the model reports that thinking mode rejects `tool_choice` set to `required` or an object, check whether the model and its current mode support forced tool calls.
+
 A saved draft is not a new formal version. You must select **Publish draft** and confirm. If a card is missing after a successful save, reopen the item through the searchable dashboard selector.
 
 ## The chart is blank or retains old data after filtering

@@ -86,7 +86,6 @@ This guide uses the following versions:
 | --- | --- |
 | Live Dashboard | `@xpert-ai/plugin-live-dashboard@0.7.3` |
 | File data sources | `@xpert-ai/plugin-analytics-files@0.2.0` |
-| Local file Sandbox | `@xpert-ai/plugin-local-shell-sandbox@0.2.2` |
 | OpenAI-compatible | `@xpert-ai/plugin-openai-compatible@0.0.10` |
 | DeepSeek | `@xpert-ai/plugin-deepseek@0.1.5` |
 | Tongyi Qianwen | `@xpert-ai/plugin-tongyi@0.2.5` |
@@ -151,42 +150,22 @@ Prepare a file Sandbox for your deployment environment before initializing the a
 
 | Environment | Choice |
 | --- | --- |
-| Linux server requiring execution isolation | Deploy an API-compatible Runner using the official [NsJail instructions](https://github.com/xpert-ai/xpert/blob/develop/.deploy/nsjail-runner/README.md), share the same Sandbox directory and configure `NSJAIL_RUNNER_URL` and `NSJAIL_RUNNER_TOKEN` |
-| Single-user local evaluation | Use the Local Shell development path below; it executes within the API environment without NsJail process isolation |
+| Container deployment | Deploy an API-compatible Runner using the official [NsJail instructions](https://github.com/xpert-ai/xpert/blob/develop/.deploy/nsjail-runner/README.md), share the same Sandbox directory and configure `NSJAIL_RUNNER_URL` and `NSJAIL_RUNNER_TOKEN` |
+| Single-user API running from source | Use the optional Local Shell provider described below |
 | HTML dashboards | Either file backend still needs a separate working Browser Runtime |
 
 Deploy NsJail on a supported Linux environment with matching architecture. Relative paths in the official configuration use the **repository root** as their base. The API and Runner must mount the same host Sandbox directory, and the Runner control port should be accessible only to the API.
 
-### 3.3 Single-user local evaluation with Local Shell
+### 3.3 Use Local Shell when running the API from source
 
-Local Shell is for a single-user local container you control. It performs file operations within the API environment.
+If you run the API from the Xpert source checkout, set `XPERT_LOCAL_SANDBOX_ENABLED=true` in the API process environment and restart the API. The API loads the Local Shell plugin from the checkout. After startup, confirm that it is loaded in **Settings → Plugins**.
 
-1. Download the [Local Shell Sandbox 0.2.2 package](/downloads/plugins/xpert-ai-plugin-local-shell-sandbox-0.2.2.tar.gz).
-2. Sign in as Super Admin in the Default tenant and open **Settings → Plugins → Install Plugin → Archive file**.
-3. Upload the downloaded `.tar.gz` file and complete installation.
-
-Add an explicit opt-in to the API's Compose environment and recreate the API:
-
-```yaml
-# docker/compose.local-shell.yml
-services:
-  api:
-    environment:
-      XPERT_LOCAL_SANDBOX_ENABLED: "true"
-```
-
-```bash
-# Run in the clone's docker directory; preserve other override files
-docker compose -f docker-compose.yml -f compose.local-shell.yml \
-  up -d --no-deps --force-recreate api
-```
-
-Wait for API readiness and confirm that **Local Shell Sandbox** is loaded in plugin management. Use this Sandbox provider when initializing the application in the next step.
+Local Shell runs commands with the operating-system permissions of the API process. Use it only in a trusted single-user development environment.
 
 ## 4. Initialize Live Dashboard
 
 1. Select the target organization in the upper-left switcher, open `/explore?catalog=applications`, and choose Live Dashboard.
-2. Review the dependencies, organization primary model and Sandbox provider in the initialization checklist. For local use, the Sandbox provider is **Local Shell Sandbox**.
+2. Review the dependencies, organization primary model and Sandbox provider in the initialization checklist. Confirm that a file Sandbox is available.
 3. Click **Apply to current organization** and confirm in the setup panel. The platform prepares the private configuration Workspace, template dependencies and entry Assistant.
 4. Wait until ready, then open the Live Dashboard Assistant.
 5. Below the chat composer, choose **Select Project → New Project · Live Dashboard Project** and enter a name, such as “Regional sales demo”.
