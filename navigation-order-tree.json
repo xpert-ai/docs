@@ -310,6 +310,7 @@
               "slug": "spaces",
               "pages": [
                 "index",
+                "setup",
                 "quickstart",
                 "organizing-content",
                 "editing-and-collaboration",

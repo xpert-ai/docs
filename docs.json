@@ -492,6 +492,7 @@
                     "group": "Spaces",
                     "pages": [
                       "en/ai/knowledge/spaces/index",
+                      "en/ai/knowledge/spaces/setup",
                       "en/ai/knowledge/spaces/quickstart",
                       "en/ai/knowledge/spaces/organizing-content",
                       "en/ai/knowledge/spaces/editing-and-collaboration",
@@ -1454,6 +1455,7 @@
                     "group": "协作空间 Spaces",
                     "pages": [
                       "zh-Hans/ai/knowledge/spaces/index",
+                      "zh-Hans/ai/knowledge/spaces/setup",
                       "zh-Hans/ai/knowledge/spaces/quickstart",
                       "zh-Hans/ai/knowledge/spaces/organizing-content",
                       "zh-Hans/ai/knowledge/spaces/editing-and-collaboration",
