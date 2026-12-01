@@ -47,17 +47,23 @@ sidebar_position: 4
 | `getArtifactShare(input)` | 按产物和 `shareKey` 解析当前有效的持久共享。 |
 | `ensureArtifactShare(input)` | 创建、复用或替换一个稳定共享槽位。 |
 | `revokeArtifactShare(input)` | 撤销稳定共享槽位。 |
+| `listArtifactShareRecipients(input)` | 在 Artifact 管理权限下搜索当前组织的有效分享接收人，支持分页及已选成员解析。 |
 
 链接状态为 `active`、`revoked` 或 `expired`。`versionMode: 'latest'` 始终跟随当前产物版本；`versionMode: 'version'` 固定到某个不可变版本。
 
-访问模式包括：
+访问模式决定谁可以打开入口，与版本、到期时间、下载、编辑和底层数据权限分开判断：
 
-- `owner_only`
-- `workspace_all`
-- `organization_all`
-- `custom_principals`
-- `public_link`
-- `signed_preview`
+| 模式 | 概念 |
+| --- | --- |
+| `owner_only` | 已认证的创建者或明确绑定的所有者 |
+| `workspace_all` | 当前具有目标创作工作区读取权的已认证用户；不等同于任意项目成员 |
+| `organization_all` | 同租户内目标组织的有效成员 |
+| `custom_principals` | 符合显式主体名单的有效组织成员；新增主体类别需权威解析器 |
+| `public_link` | 不需登录或独立 Token，持 URL 可访问；难猜地址不等于私有授权 |
+| `signed_preview` | 临时 bearer 预览，不是长期数据访问密钥 |
+| `token_link` | 可撤销 Token 允许免登录访问一个已批准的正式版本；实时查询另需明确数据授权 |
+
+类型必须显式支持相应方式。`token_link` 由专用 Token 委托流程管理，不能通过 `createArtifactLink` 或 `ensureArtifactShare` 直接创建；见下文长期 Token 委托。
 
 展示方式可选 `inline` 或 `attachment`，可控制是否允许下载，还可应用 `strict` 或 `interactive` 安全 HTML 配置。
 
@@ -164,7 +170,7 @@ return link.publicUrl
 
 省略 `scope.userId` 保留当前用户所有权；显式 `scope: { projectId, userId: null }` 选择项目共享所有权，并保留真实认证创建者。项目读、编辑和管理策略仍然生效；列表和来源查找只返回当前有权访问的产物。
 
-默认情况下，项目成员资格与分享受众需要同时满足。类型仅能在认证展示及组织/工作区受众下显式声明 `sharing.projectAccess: 'link-audience'`，允许管理者把正式定义分享给项目外受众，同时保留提供器和资源 ACL。此例外不覆盖草稿、编辑、库引用、普通文件 API、数据查询或匿名分享。
+默认情况下，项目成员资格与分享受众需要同时满足。类型仅能在认证展示及组织/工作区/指定主体受众下显式声明 `sharing.projectAccess: 'link-audience'`，允许管理者把正式定义分享给项目外受众，同时保留提供器和资源 ACL。此例外不覆盖草稿、编辑、库引用、普通文件 API、数据查询或匿名分享。
 
 ## 认证展示
 
@@ -175,6 +181,18 @@ context 包含已授权的正式版本与内容字节。不能用创建者替换
 使用平台返回的 `ArtifactLinkRecord.presentationUrl`（`/artifacts/view/:slug`）。创作端远程视图声明并调用 `artifact.presentation.open`，传入 `{ url: presentationUrl }`；应处理命令不可用或弹窗被拦截的结果，不要放宽 iframe sandbox。独立展示页需要正常认证登录，仅提供已声明只读操作，不开放创作、导航或文件通道。
 
 外层产物展示仍是隔离、无网络的宿主。如果渲染器嵌入 [HTML 产物文档](./artifact-documents)，内层文档的显式策略属于独立集成契约，不代表可以放宽外层宿主。
+
+## 长期 Token 与只读数据委托
+
+需要免账号登录的实时呈现时，类型使用 `tokenSharing: { queryOperations: [...] }` 显式选择已声明的只读操作。Analytics Provider 另行实现 `authorizeTokenSharing`，校验批准者能否对外分享来源数据；普通查询权限不足以签发委托。账号分享仍使用查看者权限，不受此流程替换。
+
+平台 Token 管理接口在 `/api/artifacts/token-shares`，检查登录态和 Artifact 管理权限；`/api/artifacts/token-view/:slug` 提供凭据保护的读取及 `query`。授权固定正式版本、内容及 Binding 摘要、操作与授权人，执行前后重验。不能在普通链接 API 中仅设置 `mode: 'token_link'` 来绕过这一流程。
+
+SQL Provider 可在自身 Binding 校验后调用 `authorizeDataSourceTokenSharing(runtime, context)`。宿主 `DataSourceRuntimeApi.assertManage` 检查可信 actor、租户、组织、精确数据源及管理权限，返回配置修订。它不打开连接或执行 SQL。来源修订纳入授权摘要，连接变更会使旧委托失效；数据行更新不改变修订。未接入的 Provider 拒绝 Token 分享。
+
+Token 只保存摘要，秘密仅创建时返回。页面为 `/artifacts/open/<分享ID>#token=<凭据>`；宿主用 `X-Artifact-Token` 请求头提交，不把凭据传入插件 iframe、请求 URL 或日志。轮换撤销旧凭据，到期、撤销和授权人失权均阻止后续访问。Token 不提供草稿、项目身份、账号 API 或任意源查询。
+
+固定版本查询不是冻结快照，Token 访问也不是无凭据公开访问。接收人选择、确认范围、更换和 iframe 示例见 [Live Dashboard 分享](/zh-Hans/ai/live-dashboard/sharing)。
 
 ## 项目库引用与复制
 

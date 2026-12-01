@@ -47,17 +47,23 @@ Container status is `active`, `archived`, or `deleted`. Version status is `activ
 | `getArtifactShare(input)` | Resolve the active durable share for an Artifact and `shareKey`. |
 | `ensureArtifactShare(input)` | Create, reuse, or replace one stable share slot. |
 | `revokeArtifactShare(input)` | Revoke a stable share slot. |
+| `listArtifactShareRecipients(input)` | Search active organization recipients under Artifact management permission, with pagination and selected-member resolution. |
 
 Link status is `active`, `revoked`, or `expired`. `versionMode: 'latest'` follows the current Artifact version; `versionMode: 'version'` pins an immutable version.
 
-Access modes are:
+Access modes determine who may open an entry, separately from version, expiry, downloads, edits and source-data permissions:
 
-- `owner_only`
-- `workspace_all`
-- `organization_all`
-- `custom_principals`
-- `public_link`
-- `signed_preview`
+| Mode | Concept |
+| --- | --- |
+| `owner_only` | Authenticated creator or explicitly bound owner |
+| `workspace_all` | Authenticated users with current read access to the authoring workspace, not arbitrary Project members |
+| `organization_all` | Active members of the target organization in the same tenant |
+| `custom_principals` | Active organization members matching an explicit principal allowlist; new principal kinds need an authoritative resolver |
+| `public_link` | No login or separate token; possession of the URL permits access. An unguessable address is not private authorization |
+| `signed_preview` | Temporary bearer preview, not a durable data-access key |
+| `token_link` | A revocable token opens one approved published version without login; live queries require separate explicit data authorization |
+
+The Artifact type must support the chosen method. Dedicated token-delegation flows manage `token_link`; `createArtifactLink` and `ensureArtifactShare` cannot create it directly. See durable token delegation below.
 
 Presentation can use `inline` or `attachment`, can allow or disallow download, and can apply the `strict` or `interactive` safe-HTML profile.
 
@@ -164,7 +170,7 @@ The canonical source is `pluginName` + `resourceType` + `resourceId`. Optional `
 
 Omit `scope.userId` for current-user ownership. Explicit `scope: { projectId, userId: null }` selects shared Project ownership while preserving the authenticated creator. Project read/edit/manage policy still applies. Lists and source lookup return only currently authorized Artifacts.
 
-By default, Project membership and share audience are cumulative restrictions. A type may explicitly use `sharing.projectAccess: 'link-audience'` only for authenticated presentations with organization/workspace audiences. This permits a manager's share of the published definition outside Project membership, while retaining provider/resource ACLs. It never extends to drafts, edits, library references, generic file APIs, data queries or anonymous sharing.
+By default, Project membership and share audience are cumulative restrictions. A type may explicitly use `sharing.projectAccess: 'link-audience'` only for authenticated presentations with organization/workspace/specific-principal audiences. This permits a manager's share of the published definition outside Project membership, while retaining provider/resource ACLs. It never extends to drafts, edits, library references, generic file APIs, data queries or anonymous sharing.
 
 ## Authenticated presentations
 
@@ -175,6 +181,18 @@ The context contains the authorized formal version and bytes. Never substitute t
 Use the platform-returned `ArtifactLinkRecord.presentationUrl` (`/artifacts/view/:slug`). An authoring Remote View declares and invokes `artifact.presentation.open` with `{ url: presentationUrl }`; handle missing command support or popup blocking. Do not relax the iframe sandbox. The standalone presentation requires normal authenticated login and exposes only declared read operations, without authoring, navigation or file channels.
 
 An outer Artifact presentation remains an isolated no-network host. If its renderer embeds an [HTML Artifact Document](./artifact-documents), that inner document's explicit policy is a separate integration contract, not permission to relax the outer host.
+
+## Durable tokens and read-only data delegation
+
+For live presentation without account login, a type explicitly opts in with `tokenSharing: { queryOperations: [...] }`, selecting declared read-only operations. Each Analytics Provider separately implements `authorizeTokenSharing` to verify the authorizer's source-disclosure rights. Ordinary query permission cannot issue a delegation. Account sharing continues to use viewer permissions.
+
+Platform management at `/api/artifacts/token-shares` requires login and Artifact management permission. `/api/artifacts/token-view/:slug` provides credential-protected reads and `query`. Approval binds a published version, content and Binding digests, operations and authorizer, with checks before and after execution. Setting `mode: 'token_link'` on a generic link cannot bypass this flow.
+
+After validating its Binding, a SQL Provider can call `authorizeDataSourceTokenSharing(runtime, context)`. Host `DataSourceRuntimeApi.assertManage` checks the trusted actor, tenant, organization, exact source and management permissions, returning a configuration revision. It neither opens a connection nor executes SQL. The revision joins the authorization digest, so connection changes invalidate the old delegation; business-row updates do not change it. Unsupported Providers deny token sharing.
+
+Only a digest is stored; the secret is returned only at creation. The page is `/artifacts/open/<share-id>#token=<credential>`. The host submits `X-Artifact-Token` without sending it to the plugin iframe, request URL or logs. Rotation invalidates the old credential; expiry, revocation and authorizer permission loss block further access. Tokens grant no draft, Project identity, account-API or arbitrary-source-query access.
+
+Fixed-version queries are not frozen snapshots, and token access is not credential-free publication. For recipients, scope confirmation, replacement and iframe examples, see [Live Dashboard sharing](/en/ai/live-dashboard/sharing).
 
 ## Project library references and copies
 

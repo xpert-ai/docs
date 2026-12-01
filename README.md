@@ -126,16 +126,17 @@ actual editor behavior separately from documentation checks.
 ## Live Dashboard product documentation
 
 AI → Live Dashboard (实时看板) is a separate tab after Projects & Tasks, mirrored
-in `en` and `zh-Hans`. Its six task-oriented pages live under
+in `en` and `zh-Hans`. Its seven task-oriented pages live under
 `{language}/ai/live-dashboard/`:
 
 | Route suffix | User task |
 | --- | --- |
 | `index` | Understand live dashboards, drafts and versioned definitions |
+| `install` | Install the required capabilities and verify a first dashboard |
 | `create` | Describe a business request, open the card and verify the result |
 | `edit` | Continue editing the same dashboard and confirm publication |
 | `data-sources` | Choose supported sources, files and refresh behavior |
-| `sharing` | Share a formal version and use the floating standalone toolbar |
+| `sharing` | Share with accounts or token holders, and embed a published dashboard |
 | `troubleshooting` | Resolve save, chart, filter, version and access problems |
 
 The AI overview at `{language}/ai/getting-started/index` is the first page under

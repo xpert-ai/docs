@@ -32,7 +32,7 @@ Refresh retains selected filters and queries again. Values may remain unchanged 
 
 For partial or truncated results, narrow the range or aggregate at the source. Empty results may reflect filters, permissions or dates, not zero business activity.
 
-Timed refresh works only when the page implements a timer. It is not a default background job, and closing the page should not be expected to keep it running.
+Enable auto-refresh in the dashboard menu or use the HTML page’s own controls. They run while the page is open, not as background jobs after closing it.
 
 ## The draft card and opened revision differ
 
@@ -44,14 +44,18 @@ On a save or publish conflict, reread the latest content and reconcile changes. 
 
 | Symptom | Action |
 | --- | --- |
-| Only a draft exists | Review and publish a formal version first |
-| Private script or file dependency message | Workspace script dashboards cannot currently be shared |
-| A member opens the page but cannot query | Check organization membership and database/ontology access |
-| No new page opens | Check popup blocking, or copy the link into a new tab |
-| Login succeeds but viewing still fails | Ask an administrator to inspect login return and matching platform/plugin configuration |
-| Link is invalid or the version changed | Obtain the current link or reopen the latest page |
+| Only a draft exists | Review and publish a version first |
+| Private script or file dependency message | Check whether the source supports this sharing method; changing links cannot bypass its permissions |
+| Sign-in succeeds but the page is denied | Check active organization membership, the selected-recipient list, and whether the link expired or was replaced |
+| The page opens but some or all data is unavailable | Check the viewer's source permissions for account shares, or the authorizer's and source's permissions for tokens; retry after resolving access |
+| Token panel reports an unavailable source | Check explicit token-sharing support and your permission to share that source's data |
+| A token link cannot be recovered after closing | Replace the token, confirm the scope and save the new link; replacement invalidates the old token |
+| An iframe is blank or requests sign-in | Use the Token access link with its complete `#token=...`; first open it directly without signing in, then check parent embedding policies and matching frontend/backend/plugin support |
+| A previously working iframe stops loading | Check expiry, revocation, replacement, authorizer access and connection configuration changes; update the iframe `src` after replacement |
+| No new page opens | Check popup blocking or copy the link into a new tab |
+| The target version changed | Reopen a latest-following account share; tokens pin a version and require new approval for another version |
 
-Sharing does not transfer the creator's source permissions. Changing a policy invalidates the old link, and revoked access should remain denied.
+Account sharing does not supply the viewer's missing data permissions. Token sharing permits only approved queries; the `open` route does not mean credential-free access. See [Sharing, token access and embedding](./sharing).
 
 ## Repeated tool calls during generation or editing
 

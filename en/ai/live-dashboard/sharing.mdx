@@ -1,45 +1,103 @@
 ---
-title: "Team sharing and standalone pages"
-description: "Share a confirmed formal version so organization members can view, filter and refresh it."
+title: "Sharing, token access and embedding"
+description: "Share published dashboards with organization members or specific accounts, or authorize token holders to query live data without signing in."
 ---
 
-## Enable sharing
+Sharing exposes published versions only; drafts remain private. Open a dashboard in Workbench, select **Team sharing**, then choose **Share link** or **Token access** for your audience. You need permission to manage its sharing. If it only has a draft, [review and publish a version](./edit) first.
 
-1. Open a dashboard you own. If it has only a draft, [publish a formal version](./edit) first.
-2. Select **Team sharing**.
-3. Follow the latest formal version or pin an existing formal version.
-4. Enable sharing, then copy the link or select **Open shared page** to view it directly.
+## Choose an access method
 
-The link is for members of the current organization. Visitors must sign in before returning to the dashboard. They also need access to its sources; the link does not grant those permissions.
+| Method | Sign-in requirement | Whose data permissions apply | Version |
+| --- | --- | --- | --- |
+| Organization members | Sign in as a member of the current organization | The viewer's own data permissions | Latest or fixed published version |
+| Specific people | Sign in as a selected, active organization member | The viewer's own data permissions | Latest or fixed published version |
+| Token access | No platform account; the complete token link is required | Explicitly approved queries, with the authorizer's current permissions rechecked | Fixed published version |
 
-## Choose a version policy
+A token link can be forwarded and does not identify a particular person. Live dashboards currently have no public mode that requires neither an account nor a token. The `open` route does not disable authentication.
 
-| Policy | Suitable use | Behavior |
-| --- | --- | --- |
-| Latest formal version | An evolving team dashboard | Reopening loads the latest published definition, never an unpublished draft |
-| Fixed formal version | Retain a reviewed layout and metric configuration | Uses the selected definition, while refresh still reads currently accessible data |
+## Share with members or specific people
 
-Publishing while a latest-following page is open may produce a target-change message. Reopen to load the new definition without mixing old page code and new data configuration.
+1. Under **Team sharing → Share link**, choose who can access.
+2. For **Specific people**, search current organization members by name or email and select recipients. Accounts outside the organization cannot be added directly.
+3. Follow the latest published version or pin a published version.
+4. Set an expiry time or choose **No expiry**. New account shares default to seven days.
+5. Select **Enable sharing** or **Update sharing**, review the active policy, then copy the link or select **Open page**.
 
-Changing the policy or fixed target replaces the link and invalidates the old one. Send the new link to recipients. Repeating the same configuration reuses the existing link.
+Visitors must sign in. Selection grants only a read-only entry to the published dashboard, not Project membership or database, ontology or file permissions. If a viewer can open the page but cannot query its charts, handle that account's source access separately.
 
-## Use the standalone page
+Changing recipients, expiry or version policy replaces the link and invalidates the previous one. Repeating the same configuration reuses the existing link. Unsaved form changes do not alter the **Active link policy**.
 
-The page gives the dashboard the full canvas, with a translucent floating button:
+### Versions and data freshness
 
-- Hover to expand temporarily; moving away collapses it.
-- Click to keep it open. Touch devices use the same click interaction.
-- The toolbar shows title, formal version, fetch time and refresh. Standard-chart filters appear there too.
-- Close, Escape or a canvas click collapses it. Expanding does not reduce canvas height.
+| Policy | Behavior |
+| --- | --- |
+| Follow latest published version | Reopening loads the latest published definition, never a draft |
+| Pin a published version | Keeps the layout, metrics and filter configuration; refresh still reads currently authorized data |
 
-HTML pages may also include their own filters and refresh controls. Manual refresh retains current filters; reopening restores defaults.
+A latest-following page may require reopening after publication changes its target, avoiding a mixture of old page code and new data configuration. A fixed version is not a historical data snapshot.
 
-## Permissions and revocation
+## Create a token link without sign-in
 
-Members can view, filter and refresh. They cannot access working drafts, edit, publish or manage links. Source queries use their permissions, not the creator's identity.
+1. Under **Team sharing → Token access**, choose a fixed published version.
+2. Review all listed datasets, output fields and approved filters.
+3. Set an expiry time or choose **No expiry**. New tokens default to 90 days.
+4. Confirm that token holders may run these queries and filters, select the consent checkbox, then select **Create token link**.
+5. Copy and save the complete link immediately. The secret is shown only at creation and cannot be recovered after closing the panel. Replace the token if you lose it.
 
-The owner can revoke the link in Team sharing. Subsequent access and queries are denied; data already displayed cannot be retracted from a recipient's screen.
+After creation, the panel shows **Authorized**, the actual version and expiry. Reopening shows the existing authorization. Changing the proposed version or expiry affects the active grant only after replacement is confirmed.
 
-Workspace script sources currently contain private code, definitions or file dependencies and block team sharing. Do not bypass this restriction by changing links or exposing personal files. Dashboard sharing provides no anonymous public access, download or team editing entry.
+### Who can authorize data access
 
-Chat resource cards open dashboards in Workbench; team links open the independent read-only page.
+You need dashboard sharing-management permission and permission to share each source's data. Permission to query a source yourself does not automatically allow disclosure to token holders.
+
+| Source | Additional requirement |
+| --- | --- |
+| Project file data: CSV, JSON, XLSX | Manage permission on the source Project |
+| PostgreSQL, MySQL, Doris, HANA | View and edit permissions on the corresponding data source, with compatible plugins supporting token sharing |
+| Other sources | Explicit token-authorization support; unsupported sources block creation |
+
+Approval covers all query bindings and fields listed for the selected published version. The sharing panel cannot further trim fields or define per-customer row scopes. Change the dashboard query, publish a new version and approve it again for a narrower scope. Visitors can change published filters, but cannot submit arbitrary SQL or replace a source.
+
+Source access revocation, loss of the authorizer's permissions or database connection configuration changes prevent continued use of the existing grant. Business-row updates remain visible on refresh. New dashboard versions require new approval; existing tokens do not follow them automatically.
+
+### Replace or revoke
+
+- Select **Replace token and revoke previous link** and confirm the new version, expiry and data scope. Confirmation immediately invalidates the old token; update embedded links too. Cancellation retains the existing grant.
+- **Revoke link** prevents further reads and queries with that token. Account sharing and token authorization are managed separately; revoking one does not automatically revoke the other.
+- Open pages detect revocation on subsequent operations or periodic checks. Data already displayed or saved cannot be recalled.
+
+## Embed in a web page
+
+Use the complete token link copied at creation as the iframe `src`. This example uses placeholders; substitute your deployment address and complete link:
+
+```html
+<iframe
+  title="Regional sales dashboard"
+  src="https://xpert.example.com/artifacts/open/SHARE_ID#token=TOKEN_VALUE"
+  width="100%"
+  height="720"
+  style="border: 0"
+  referrerpolicy="no-referrer"
+></iframe>
+```
+
+- `SHARE_ID` in the path identifies the share record. The value after `#token=` is the credential. Both are required.
+- Preserve `#token=...`; do not change it to `?token=...`. Copying only the portion before `#` loses the credential.
+- Embedding supports standard charts and custom HTML dashboards. HTML dashboards still need the save and publication preflight described in [Installation](./install).
+- The complete link appears in the embedding page. Anyone who obtains it can access or forward it. Use account sharing when access must be tied to named people.
+
+First open the complete link in a fresh window without signing in. Check charts, filters and refresh before placing it in the target page. Finally, verify that missing-token and revoked links cannot load a new page.
+
+## Filters and menus on the standalone page
+
+Standard-dashboard filters stay in the header. Select **Apply filters** or press Enter. The top-right “…” opens the dashboard menu with refresh, auto-refresh, available recent-result reuse and update time. Manual and automatic refresh retain current filters; reopening restores the definition's defaults.
+
+Auto-refresh runs while the page is open, not as a background subscription. Custom HTML can also provide its own filters and refresh controls.
+
+When some queries fail, successful views remain visible. If all fail, the page shows a data-unavailable explanation and retry action. Page access and data-query access are separate permission checks. See [Troubleshooting](./troubleshooting).
+
+## Spaces and other capabilities
+
+Dashboard references in Spaces still require reference and source access. Placing a dashboard link in a page does not publish the whole space or its other content. See [Using Spaces with Live Dashboard](../knowledge/spaces/setup).
+
+Private Workspace scripts and sources without token-delegation support cannot bypass authorization by changing links. Sharing grants no draft, edit, publish or arbitrary file-download permission. There is currently no sharing entry for credential-free live queries, frozen data snapshots or per-recipient dataset permissions.

@@ -13,9 +13,9 @@ description: "Choose supported sources and understand scripts, filters and data 
 | MCP | Call approved read-only tools through an existing platform connection | Requires connection workspace access; revoked access or changed contracts block queries |
 | REST/JSON | Call approved read-only operations on a configured OpenAPI connection | Reuses connection authentication with bounded operations, parameters and pagination |
 | CSV, JSON and XLSX | Query registered workspace files with filters, grouping and aggregation | Requires file access and explicit field definitions; Excel formulas are not executed |
-| Workspace Python/JavaScript | Process authorized files or combine declared source results | Definitions are currently private and cannot support team sharing |
+| Workspace Python/JavaScript | Process authorized files or combine declared source results | Private definitions cannot be shared directly; source visibility and upstream permissions still apply |
 
-The dashboard lists sources that are both accessible and supported by an available adapter. Sharing a page does not grant database, ontology or file access.
+The dashboard lists sources that are both accessible and supported by an available adapter. Account sharing does not grant database, ontology or file access. Token access requires separate source-sharing approval; see [Sharing and data permissions](./sharing).
 
 Data-xpert can expose resources through its published ontology adapters. Each resource defines its fields and operations. This does not imply direct access to arbitrary REST URLs or every semantic model.
 
@@ -35,11 +35,11 @@ Scripts currently use standard libraries and UTF-8 files. They do not automatica
 
 - Filter options come from the definition and returned data. Selecting an option queries again.
 - Manual refresh retains selected filters. Reopening restores the definition's defaults.
-- Custom pages can implement a requested timer; not every dashboard has one automatically.
+- The dashboard menu can enable auto-refresh with current filters; custom pages may also provide their own controls. Closing the page does not leave a background refresh job.
 - A new fetch time proves a query occurred, not that upstream business data changed.
 - Partial, truncated or empty results require checking the business scope; they are not automatically a complete total or zero business activity.
 
-The source, page and current permissions all affect refresh. Historical versions and pinned links still use current access checks and cannot restore revoked permissions.
+The source, page and current permissions all affect refresh. Historical versions and pinned links still use current access checks: account shares use the viewer’s permissions, while tokens use explicitly approved and revalidated authorization. Neither restores revoked permissions.
 
 ## Administrator setup
 
@@ -55,4 +55,4 @@ See [Troubleshooting](./troubleshooting) for query failures.
 
 - [Data sources for data analysis](/en/data/analytics/data-sources): connections, catalogs and workspace bindings. Configurable types there are not the same as supported dashboard sources.
 - [Ontology Workbench and resource chat](/en/data/features/agent-execution/workbench-and-chatkit): data-xpert resource context and user identity.
-- [Team sharing and standalone viewing](./sharing): viewer permissions and the sharing restrictions for Workspace script sources.
+- [Sharing, token access and embedding](./sharing): viewer permissions, token data authorization and source restrictions.
