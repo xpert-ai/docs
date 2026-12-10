@@ -192,7 +192,7 @@ SQL Provider 可在自身 Binding 校验后调用 `authorizeDataSourceTokenShari
 
 Token 只保存摘要，秘密仅创建时返回。页面为 `/artifacts/open/<分享ID>#token=<凭据>`；宿主用 `X-Artifact-Token` 请求头提交，不把凭据传入插件 iframe、请求 URL 或日志。轮换撤销旧凭据，到期、撤销和授权人失权均阻止后续访问。Token 不提供草稿、项目身份、账号 API 或任意源查询。
 
-固定版本查询不是冻结快照，Token 访问也不是无凭据公开访问。接收人选择、确认范围、更换和 iframe 示例见 [Live Dashboard 分享](/zh-Hans/ai/live-dashboard/sharing)。
+固定版本查询不是冻结快照，Token 访问也不是无凭据公开访问。接收人选择、确认范围、更换和 iframe 示例见 [Live Dashboard 分享](/zh-Hans/ai/data/sharing)。
 
 ## 项目库引用与复制
 

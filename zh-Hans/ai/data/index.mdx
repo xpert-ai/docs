@@ -1,17 +1,19 @@
 ---
-title: "实时看板概览"
-description: "用自然语言生成业务看板，在对话中持续修改，在工作台筛选和刷新，分享正式版本，或用 Token 链接嵌入网页。"
+title: "OpenXpertData 概览"
+description: "从随附示例、业务文件或自定义 SQL 出发，用 Agent 创建可持续编辑、筛选、刷新和分享的实时看板。"
 ---
 
-Live Dashboard（实时看板，也称 Artifacts Dashboard）把业务需求转成可以保存、继续修改和刷新数据的看板。你可以选择标准图表，也可以让助理生成带有自定义布局、配色和交互的 HTML 页面。看板保存为同一份 Artifact，后续可以继续编辑草稿、发布正式版本和分享。
+OpenXpertData 是运行在 Xpert 平台上的开源分析应用，源码位于 [xpert-data 仓库](https://github.com/xpert-ai/xpert-data)。它把数据接入、分析示例、Agent 创作和实时看板放在同一个工作流程中。Live Dashboard（实时看板）负责保存和展示分析页面；平台提供账号、权限、模型、工作区、执行环境和版本存储。
+
+本网站的 **Data / 数据** 页签介绍从首次体验到业务数据接入、编辑与分享的流程。首次体验可以直接使用随附数据；Data Xpert 本体系统是可选来源，不是安装前提。
 
 例如，描述“按月查看各区域的季度净销售额，顶部放总额，左侧放趋势，右侧放明细，并支持区域筛选”，助理会先检查可用数据和指标口径，再生成看板草稿。
 
 <CardGroup cols={2}>
-  <Card title="创建第一份看板" icon="chart-column" href="/zh-Hans/ai/live-dashboard/create">
+  <Card title="创建第一份看板" icon="chart-column" href="/zh-Hans/ai/data/create">
     准备数据和业务规则，用一句话描述页面，在工作台核对结果。
   </Card>
-  <Card title="分享与网页嵌入" icon="users" href="/zh-Hans/ai/live-dashboard/sharing">
+  <Card title="分享与网页嵌入" icon="users" href="/zh-Hans/ai/data/sharing">
     发布经过确认的版本，选择账号分享或 Token 访问，在独立页面或嵌入网页中使用。
   </Card>
 </CardGroup>
@@ -40,7 +42,16 @@ Live Dashboard（实时看板，也称 Artifacts Dashboard）把业务需求转�
 | 自定义页面 | 自由布局的经营简报、指标概览、趋势和明细组合；可使用 ECharts |
 | 文件分析 | 直接查询已登记的 CSV/JSON/XLSX；复杂清洗或跨来源组合可用 Python/JavaScript |
 
-自定义页面可改变布局和样式，但仍从已配置数据来源取数。它不能自行连接任意网站、加载 CDN 脚本或读取平台凭据。Three.js 核心库可用，其 3D 页面仍需单独确认浏览器和 GPU 兼容性。
+自定义页面可以使用随包固定版本的前端库。当前实现也允许在线脚本、样式、字体、图片和网络请求，能否加载仍受部署策略、浏览器 CORS 和混合内容限制。平台业务数据继续通过已授权的数据绑定查询，不能将连接密码或平台凭据写入页面。Three.js 核心库可用，3D 效果还需验证浏览器和 GPU 支持。
+
+## 从示例开始，再接入业务数据
+
+- **探索示例**：从“酒店经营分析”启动 HTML 创作任务，自带 720 条合成预订记录与参考页面，无需另外上传数据。
+- **模板库**：复用分析模板、视觉主题和组件。任务准备好后，由用户发送请求，Agent 编写并保存新的看板草稿。
+- **资产库**：搜索当前项目中的看板和文件，切换列表或网格，在独立文档标签页重新打开草稿。
+- **添加数据**：上传文件、连接数据库或管理已有来源。Agent 可检查并注册文件及受支持接口的分析定义。
+
+PostgreSQL、MySQL 和 Doris 支持 Agent 编写[自定义 SQL](./sql)。查询随看板保存，筛选与刷新复用已保存的查询，不需要模型每次重新生成 SQL。跨来源处理可使用 Python/JavaScript 脚本。见[资产、示例与模板](./assets)和[架构与执行流程](./architecture)。
 
 ## “实时”与“版本”的含义
 

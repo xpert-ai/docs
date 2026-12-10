@@ -1,0 +1,75 @@
+---
+title: "架构与执行流程"
+description: "理解 Agent、Binding、Dataset、Analytics Provider、平台运行时与看板渲染的分工。"
+---
+
+OpenXpertData 的核心数据路径是 **来源 → Binding → 查询执行 → Dataset → 看板**。SQL、文件和本体各自保留原生查询语义，统一输出带类型的数据集；标准图表和 HTML 使用相同的数据访问边界。
+
+## 职责划分
+
+| 层 | 负责什么 |
+| --- | --- |
+| Agent 与 Live Dashboard 工具 | 发现来源、理解业务、编写查询和页面、预览验证、保存草稿 |
+| Live Dashboard 服务 | 控件与 Binding 的对应关系、保存校验、HTML 预检、编辑、分享和工作台视图 |
+| Xpert Analytics Runtime | 身份与来源授权、参数解析、Provider 调度、执行预算、结果规范化与访问重验 |
+| Analytics Provider | 来源特定的发现协议、查询 payload、执行适配和原生值转换 |
+| DataSource Runtime 与数据库驱动 | 连接配置、凭据、数据库访问、只读 SQL 策略、取消和传输限制 |
+| 平台 Artifacts 与文件能力 | 身份、内容存储、草稿修订、不可变正式版本、并发与权限 |
+| 标准渲染器 / HTML 页面 | 展示 Dataset，按已声明绑定和控件请求数据 |
+
+xpert-data 提供应用及插件，不另外建立一套账号、数据库凭据或看板存储服务。平台是外部依赖，SQL 数据库驱动也需要单独部署。
+
+## 创建与运行两条路径
+
+```mermaid
+flowchart TD
+  U[用户业务需求] --> A[Agent 与 LiveDashboard 工具]
+  A --> B[发现结构、生成 Binding、预览验证]
+  B --> R[Xpert Analytics Runtime]
+  B --> S[保存 Artifact 草稿：Binding、控件、页面]
+  S --> V[打开、筛选、刷新]
+  V --> Q[服务端读取已保存 Binding]
+  Q --> R
+  R --> P[Analytics Provider]
+  P --> D[数据源运行时与数据库驱动]
+  D --> DB[(业务数据库)]
+  DB --> T[规范化 Dataset]
+  T --> W[标准图表或 HTML 页面]
+```
+
+创建阶段允许 Agent 在已授权来源上生成和修正查询。`dashboard_preview` 返回本次运行的预览凭证；创建工具引用凭证，不能用臆造数据代替真实查询。保存时重新验证查询、适用筛选和页面，再写入草稿。用户确认发布才产生正式版本。
+
+运行阶段不需要调用模型。页面传入绑定 ID 与控件值，服务端从有权读取的草稿或正式版本取得查询定义，再执行 Analytics Runtime。HTML 使用 `window.xpertLiveArtifact` 的查询、订阅和刷新接口；浏览器不能通过这个接口替换 SQL、凭据、来源或执行身份。
+
+## 三个关键对象
+
+| 对象 | 定位 |
+| --- | --- |
+| Source | 已授权资源的身份：数据库 DataSource、带版本的分析 Definition 或 Artifact |
+| Binding | 一条可重复执行的数据请求：来源、Provider、操作、原生 payload、参数与输出契约 |
+| Dataset | 一次查询的标准结果：字段、行、完整性与取数信息，供多个页面组件复用 |
+
+对 SQL Provider，`payload.sql` 保存 SQL，`parameterOrder` 指定占位符顺序。`parameters` 将页面控件映射为类型明确的值，`output` 将查询别名映射为稳定字段、维度/度量与粒度。看板层不解析和改写各种 SQL 方言；方言指导来自 Provider，执行策略由数据源边界保证。
+
+文件、REST/MCP 和本体来源使用各自的 payload，不把 SQL 作为通用协议。Workspace Script 可以声明多个上游 Binding，再处理其 Dataset；脚本不获取数据库凭据。
+
+## 授权、完整性与刷新
+
+- Agent 和页面都不能通过 payload 指定另一个租户、组织、用户或连接密码。
+- 发现与查询按当前来源权限运行，执行完成还会检查来源与授权是否改变。
+- 参数类型、允许值与 SQL 参数绑定分别校验。数据库只读执行、查询取消和超限处理由服务端及驱动执行。
+- 结果包含完整性信息。达到限制时必须保留部分/截断标记，不能把样例或分页结果解释成全量业务总额。
+- 当前 SQL Providers 未启用平台结果复用接口，查询执行会访问数据库；其他 Provider 可以在明确支持和重新授权后复用结果。资产目录缓存与查询结果缓存不是同一机制。
+- 账号分享使用查看者权限；Token 分享固定版本与获批查询，持续检查授权有效性。保存定义不会复制来源授权。
+
+页面定时刷新不等于后台调度。固定正式版本或恢复旧版本也不冻结来源中的业务数据。
+
+## 源码入口
+
+- [Agent 工具与预览凭证](https://github.com/xpert-ai/xpert-data/blob/main/packages/live-dashboard/src/lib/middleware.ts)
+- [看板保存、打开和查询服务](https://github.com/xpert-ai/xpert-data/blob/main/packages/live-dashboard/src/lib/dashboard.service.ts)
+- [保存后按 Binding 查询](https://github.com/xpert-ai/xpert-data/blob/main/packages/live-dashboard/src/lib/dashboard-queries.ts)
+- [PostgreSQL Provider](https://github.com/xpert-ai/xpert-data/blob/main/packages/analytics-postgres/src/lib/provider.ts) 与 [MySQL/Doris Provider](https://github.com/xpert-ai/xpert-data/blob/main/packages/analytics-mysql/src/lib/provider.ts)
+- [xpert-data 架构导读](https://github.com/xpert-ai/xpert-data/blob/main/docs/architecture.md)
+
+这些说明对应代码能力；具体部署还需验证插件加载、权限和运行时。操作流程见[自定义 SQL](./sql)和[安装与首次使用](./install)。

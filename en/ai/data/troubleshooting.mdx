@@ -13,10 +13,12 @@ If the Assistant asks for a metric definition, period or target source, provide 
 
 Writing a file is only one step. HTML must pass page checks and be saved as a dashboard draft. Ask the Assistant to address the error and complete the save, then check the actual draft rather than only the reply text.
 
-- If you see `DASHBOARD_HTML_VALIDATION_UNAVAILABLE`, ask an administrator to check the Browser Runtime Provider, Binding and `sandbox-browser` queue consumer against the rest of the error message. See [Sandbox Jobs and Browser Runtime](/en/ai/plugin/sandbox-jobs).
+- For `DASHBOARD_HTML_VALIDATION_UNAVAILABLE`, preserve the full cause. `RUNTIME_UNBOUND` means a compatible Browser Runtime binding is missing. `ACTION_INVALID` identifies a plugin Action package problem requiring repair or redeployment; rewriting HTML cannot fix it. An administrator should inspect the selected deployment's Runtime Provider, binding and execution services. See [Sandbox Jobs and Browser Runtime](/en/ai/plugin/sandbox-jobs).
 - If the model reports that thinking mode rejects `tool_choice` set to `required` or an object, check whether the model and its current mode support forced tool calls.
 
-A saved draft is not a new formal version. You must select **Publish draft** and confirm. If a card is missing after a successful save, reopen the item through the searchable dashboard selector.
+A saved draft is not a new formal version. You must select **Publish draft** and confirm. If a card is missing after a successful save, search Asset Library to reopen it.
+
+Use `node tools/quickstart.mjs start --build-browser` only for the separate Quickstart evaluation environment. Repair an existing platform through its deployment procedure rather than automatically switching APIs or creating another environment after a preflight failure.
 
 ## The chart is blank or retains old data after filtering
 
@@ -24,7 +26,28 @@ Check that data exists and that units and grouping are correct. Custom pages may
 
 Request a check of “all → one region → another region → all,” verifying totals, chart series and details together. Query success does not prove correct drawing.
 
-HTML cannot load ECharts from a CDN. Ask for the system-provided library; no external script link is needed.
+Prefer the bundled, pinned ECharts library where suitable. Online resources are also supported in the current implementation; inspect URLs, CORS, mixed-content rules, network access and deployment policy when loading fails. A loaded library does not establish permission to query business data. Platform data still uses saved bindings, without credentials embedded in HTML.
+
+## Asset Library fails to load or omits a newly saved dashboard
+
+Check the current organization, Project, Assistant and source access. Successful sign-in does not prove correct organization scope. **All Projects** lists accessible Projects only; an empty list alone does not prove missing account permissions.
+
+Switching list/grid layouts or returning to a tab reuses the current directory cache. Use Asset Library **Refresh** to retrieve changes from another client. Preserve request errors for an administrator. Directory refresh differs from refreshing dashboard queries. If only a grid thumbnail fails, try opening the dashboard directly.
+
+## Custom SQL fails to execute or save
+
+| Symptom | Check |
+| --- | --- |
+| Source has no matching Provider | Both the database driver and Analytics Provider must be installed and actually loaded |
+| Table, field or database is missing | Rediscover the catalog/schema and use actual identifiers |
+| PostgreSQL cannot infer a nullable parameter type | Cast explicitly, such as `$1::text IS NULL` |
+| MySQL/Doris parameter count differs | Each `?` needs a position; repeat names for repeated filter values |
+| Query succeeds but output validation fails | Check aliases, decimal/int64 precision, time formats and dimension/measure declarations |
+| Save requires preview or filter evidence | Preview the current SQL and parameters, complete returned filter checks and save the same draft |
+| Final Provider is rejected | Inspect `allowedFinalProviders`; a script-only Assistant must use declared upstream bindings through its script |
+| Query times out or returns partial data | Narrow the scope or aggregate at the source; do not present truncated data as complete |
+
+See [Custom SQL](./sql). Editing a query does not grant additional database permissions.
 
 ## Refresh changes nothing, or results are incomplete
 

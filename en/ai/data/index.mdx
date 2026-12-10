@@ -1,17 +1,19 @@
 ---
-title: "Live Dashboard overview"
-description: "Generate business dashboards from natural language, refine them in chat, filter and refresh in Workbench, and share published versions or embed them with token links."
+title: "OpenXpertData overview"
+description: "Create editable live dashboards from bundled examples, business files or custom SQL, then filter, refresh and share them."
 ---
 
-Live Dashboard, also called Artifacts Dashboard, turns a business request into a saved dashboard that you can refine and refresh. Choose standard charts or ask for an HTML page with a custom layout, colors and interactions. The dashboard remains one Artifact as you edit its draft, publish formal versions and share it.
+OpenXpertData is an open-source analytics application on Xpert Platform, maintained in the [xpert-data repository](https://github.com/xpert-ai/xpert-data). It brings data access, analysis examples, Agent authoring and live dashboards into one workflow. Live Dashboard saves and displays analysis pages; the platform supplies accounts, permissions, models, workspaces, execution runtimes and version storage.
+
+The **Data** tab covers first use, business data access, editing and sharing. Start with bundled data; Data Xpert's ontology system is an optional source, not an installation prerequisite.
 
 For example, request quarterly net sales by month and region, with a total at the top, a trend on the left, details on the right and a region filter. The Assistant checks available data and metric definitions before creating a draft.
 
 <CardGroup cols={2}>
-  <Card title="Create your first dashboard" icon="chart-column" href="/en/ai/live-dashboard/create">
+  <Card title="Create your first dashboard" icon="chart-column" href="/en/ai/data/create">
     Prepare data and business rules, describe a page in natural language and check the result in Workbench.
   </Card>
-  <Card title="Share and embed" icon="users" href="/en/ai/live-dashboard/sharing">
+  <Card title="Share and embed" icon="users" href="/en/ai/data/sharing">
     Publish a reviewed version, choose account or token access, and use it on a standalone or embedded page.
   </Card>
 </CardGroup>
@@ -40,7 +42,16 @@ The chat resource card provides a return point: **Open** takes you directly into
 | Custom page | Business summaries, KPI layouts, trends and details with ECharts |
 | File analysis | Query registered CSV/JSON/XLSX directly; use Python/JavaScript for complex cleaning or combining sources |
 
-Custom pages control their layout but use configured data access. They cannot connect to arbitrary websites, load CDN scripts or read platform credentials. Three.js core is available; 3D pages still need separate browser and GPU compatibility checks.
+HTML can use bundled libraries with pinned versions. The current implementation also permits online scripts, styles, fonts, images and network requests, subject to deployment policy, browser CORS and mixed-content restrictions. Platform business data still uses authorized bindings. Never put connection passwords or platform credentials in a page. Three.js core is available; verify browser and GPU support for 3D content.
+
+## Start with examples, then connect business data
+
+- **Explore examples:** start Hotel operations with its HTML reference and 720 synthetic bookings, without uploading additional data.
+- **Template Library:** reuse analysis templates, visual themes and components. Preparing a task fills the composer; after the user sends it, the Agent writes and saves a new draft.
+- **Asset Library:** search Project dashboards and files, switch between list and grid, and reopen drafts in separate document tabs.
+- **Add data:** upload files, connect databases or manage sources. The Agent can inspect and register analytics definitions for files and supported integrations.
+
+PostgreSQL, MySQL and Doris support Agent-authored [custom SQL](./sql). Queries are saved with the dashboard and reused for filtering and refresh, without asking the model to generate SQL each time. Python/JavaScript scripts can process multiple sources. See [Assets, examples and templates](./assets) and [Architecture and execution](./architecture).
 
 ## What live data and versions mean
 

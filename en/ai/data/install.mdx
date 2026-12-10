@@ -1,0 +1,130 @@
+---
+title: "Install and get started"
+description: "Choose an existing app, administrator setup or a separate evaluation environment, initialize OpenXpertData and create your first HTML dashboard with bundled data."
+---
+
+OpenXpertData runs on Xpert Platform. This documentation's **Data** tab covers the application; its platform entry is still named **Live Dashboard**, with **Live Dashboard Assistant** as the authoring entry.
+
+Start with **Explore examples → Analysis & insights → Hotel operations**. The task includes an HTML reference and **720 synthetic hotel bookings from 2024**. No data upload, business database or Data Xpert ontology deployment is required. You will finish with an unpublished HTML draft that you can filter, refresh and reopen.
+
+## Choose where to start
+
+| Your situation | Start here |
+| --- | --- |
+| You can enter Live Dashboard Assistant and its resources are ready | Select an organization and Project, then [run the hotel example](#generate-the-hotel-operations-dashboard) |
+| Xpert exists, but the app is missing, outdated or reports incomplete setup | An administrator [prepares plugins and runtimes](#install-or-update-on-an-existing-platform), then [initializes the app](#initialize-the-application-and-assistant) |
+| No platform exists, or you need a separate evaluation instance | [Start a local evaluation environment](#start-a-separate-evaluation-environment), then configure the model and app |
+
+Regular users can ask their administrator to complete installation. Reuse an app and model that are already ready.
+
+## Install or update on an existing platform
+
+First inspect existing accounts, organization, projects, models and runtimes, then add only what is missing. Start stopped services through their existing deployment procedure. A dashboard trial does not require another platform or a database reset.
+
+A super administrator in the Default tenant installs or updates these system plugins through the host's supported workflow:
+
+| Plugin | Purpose |
+| --- | --- |
+| `@xpert-ai/plugin-live-dashboard` | Dashboard application, authoring tools, Workbench views and examples |
+| `@xpert-ai/plugin-analytics-files` | Discovery, filtering and aggregation of the bundled file data |
+
+Resolve each package's latest published stable version, confirm compatibility with the actual host, and record and install exact versions. Package versions may differ; matching SDK ranges alone does not prove that every feature works. Preserve configuration and skip updates when the target version is already loaded.
+
+Complete activation or restart when the install receipt requires it, then check the versions actually loaded. After an upgrade, also check app templates, Assistant tools and installed skills for required updates; updating a plugin does not replace existing skill copies. Preserve customizations instead of creating duplicate apps or Projects.
+
+Before authoring, prepare these capabilities:
+
+| Capability | Purpose and check |
+| --- | --- |
+| A model with tool calling | Reuse a working model; otherwise enter credentials and verify it in the platform's model settings |
+| Organization and Project access | Select a Project you can author in to determine where drafts and files belong |
+| Authoring sandbox and workspace file access | Let the Assistant read attachments, write the page and run verification tools |
+| Browser Runtime Provider with a healthy binding | Run HTML preflight; a reachable API does not prove browser-task readiness |
+
+The authoring sandbox and Browser Runtime serve different tasks. A working sandbox alone does not establish HTML preflight readiness. Configure the runtime supported by your existing host deployment. Xpert versions with native supervision can run the base Browser Runtime in development/test mode on macOS in a logged-in GUI session; this does not require migrating a native API into a Linux container. Production uses a supported isolated Provider. See the [host runtime guide](https://github.com/xpert-ai/xpert/blob/main/packages/sandbox-runtime/README.md#local-verification) for dependencies and verification, and check the actual host version and runtime health.
+
+The hotel example needs only the two plugins listed above. Add database drivers, SQL Providers and other adapters when [connecting business data](./data-sources).
+
+## Start a separate evaluation environment
+
+Prepare Git, Node.js 22.14+ and a running Docker Desktop, or Docker Engine with Compose v2 on Linux. Initial image and plugin downloads and the browser dependency build require network access.
+
+```sh
+git clone https://github.com/xpert-ai/xpert-data.git
+cd xpert-data
+node tools/quickstart.mjs doctor
+node tools/quickstart.mjs start --build-browser
+```
+
+The launcher manages a separate `openxpertdata-local` environment, using Web/API ports `8800` / `8801` by default, its own data volumes and configuration in `.quickstart/.env`. It uses published images and plugins; cloning the repository does not deploy local plugin source. `--build-browser` builds the development runtime for HTML checks in this environment.
+
+Before first start, use `XPERT_DATA_WEB_PORT` and `XPERT_DATA_API_PORT` to select free ports. An existing `.quickstart/.env` takes precedence; changing ports also requires updating its `API_BASE_URL` and `CLIENT_BASE_URL`. Default API/Web images use amd64, and the sandbox image must match Docker's architecture. Check image and architecture compatibility on Apple Silicon and other ARM64 systems. See the [xpert-data getting-started guide](https://github.com/xpert-ai/xpert-data/blob/main/docs/getting-started.md) for port examples and image selection.
+
+This local evaluation configuration uses privileged Docker mode for NsJail and is intended for a trusted machine. See the [xpert-data deployment guide](https://github.com/xpert-ai/xpert-data/blob/main/docs/deployment.md) for production isolation and deployment requirements.
+
+Quickstart uses a pinned baseline rather than automatically updating plugins. Once ready, check compatible versions as described above, synchronize plugin versions in the startup configuration and preserve existing secrets and data. Manage this environment with:
+
+```sh
+node tools/quickstart.mjs status
+node tools/quickstart.mjs logs
+node tools/quickstart.mjs stop
+```
+
+`stop` preserves data; a later `start` reuses existing configuration. `status` checks API/Web reachability. Model execution, app initialization and example interactions still need verification. Existing platforms use their own status and log tools.
+
+## Initialize the application and Assistant
+
+1. Open the **application guide URL** printed by the launcher, or select **Explore → Live Dashboard** on an existing platform. Confirm the organization after login. If an older build does not return to app setup, select the organization and reopen the same URL.
+2. Verify the primary model in **Connect model** or the platform's model settings. Reuse a working model. No embedding model or knowledge base is required.
+3. If the application is not ready, select **Initialize**. Setup prepares the configuration workspace, installs the authoring template and dependencies, configures the primary model and publishes the Assistant. For an existing app, preserve customizations and add or update only the resources needed.
+4. Enter **Live Dashboard Assistant** and use the Project selector to choose a suitable existing Project or create an evaluation Project. Dashboards and files belong to that Project; the configuration workspace does not replace Project selection.
+5. Confirm Assistant tools, workspace file access and HTML preflight are available. Resolve specific missing-resource notices before sending an authoring request.
+
+Plugin loading, app readiness and dashboard saving are separate completion states. Publishing the authoring Assistant during setup does not publish user dashboards; those are saved as drafts first. If resources disappear after switching organizations, check organization and Project context before concluding that access is missing.
+
+## Generate the hotel operations dashboard
+
+1. Select **Open views** in the Assistant. The default view is **Explore examples**; choose **Analysis & insights**.
+2. Find **Hotel operations** and select **Start this task**. The system prepares pinned resources and places the request and attachments in the composer.
+3. Keep the bundled data, `reference.html` and `authoring-reference.json`, then send the request. The Agent uses the layout reference, verifies data and writes a new HTML dashboard.
+4. Wait for a successful draft save, then select **Open** on the result card to view it in a separate document tab in the platform Workbench.
+
+Starting an example prepares a conversation; it does not automatically send or publish a dashboard. The bookings are synthetic demo data. A standalone local HTML preview does not complete platform acceptance.
+
+## Verify filtering, refresh and reopening
+
+| Action | Expected result for the bundled hotel data |
+| --- | --- |
+| View all bookings | 720 bookings, 561 not cancelled, 22.1% cancellation rate |
+| Select **City Hotel** | 360 bookings, 281 not cancelled |
+| Also select channel **Direct** | 120 bookings, 94 not cancelled, estimated non-cancelled room charges of EUR 57,085 |
+| Refresh | Hotel and channel remain selected; unchanged data produces the same values |
+| Clear both filters | Return to all 720 bookings |
+| Close the document and reopen it from My dashboards or Asset Library | The same Project and saved dashboard, still an unpublished draft |
+
+Summaries cover all matching bookings; the example detail table shows at most 100 rows. Room charges are estimated from non-cancelled bookings, daily rates and nights, not actual revenue. Keep the Demo label. If values differ, inspect the bundled data version, query and filters.
+
+Leave the result as a draft. Reopening uses the saved definition's default filters; it does not need to retain the previous temporary selection. Publish only after following [Edit and publish](./edit).
+
+## Move to your business data
+
+After the hotel example passes, use [files and other data sources](./data-sources), or ask the Agent to write [parameterized read-only SQL](./sql) against an authorized database. Configure the connection, driver and Provider first, then discover the schema, verify queries and save a new draft. Manage credentials in the platform. Keep demo data labeled, and verify metrics against a real source before using the result for business decisions.
+
+## Installation with a coding agent
+
+Inspect the existing environment read-only, then complete and verify authorized work autonomously. Collect decisions that genuinely require the user into one request. Reuse authorized accounts, models and projects, and use the bundled data. Ask only when necessary credentials are missing, the target is genuinely ambiguous or the next action exceeds the authorized scope.
+
+You can use this request:
+
+```text
+Set up the first OpenXpertData demo on this computer. Inspect and reuse existing
+Xpert, accounts, organizations, models and Projects, preserving data and configuration.
+Create a separate evaluation environment only if no platform exists. Install and verify
+the latest compatible published plugins, complete app setup and prepare the HTML runtime.
+Start Hotel operations from Explore examples with its bundled data. Verify filtering,
+refresh and reopening in the platform, and leave an unpublished draft. Complete authorized
+steps autonomously and group any decisions that need me into one request. Report the
+platform URL, loaded versions, draft location, actual results and anything unfinished.
+```
+
+Preserve data, drafts and the original error when blocked. See [Troubleshooting](./troubleshooting).

@@ -7,8 +7,8 @@ description: "Choose supported sources and understand scripts, filters and data 
 
 | Source | Usage | Considerations |
 | --- | --- | --- |
-| PostgreSQL | Query a configured database | Requires source access and read-only query capability |
-| MySQL and Doris | Query configured databases and tables | Doris acceptance covers the internal catalog, not every compatible database |
+| PostgreSQL | Agent discovers structure and writes parameterized read-only SQL | Requires the PostgreSQL driver, `postgres.sql` Provider and source access |
+| MySQL and Doris | Agent queries configured databases and tables | Uses `mysql.sql` / `doris.sql`; Doris supports the internal catalog, not every compatible database |
 | data-xpert ontology | Use published resources and permitted read-only operations | Requires identity integration, resource bindings and viewer policy |
 | MCP | Call approved read-only tools through an existing platform connection | Requires connection workspace access; revoked access or changed contracts block queries |
 | REST/JSON | Call approved read-only operations on a configured OpenAPI connection | Reuses connection authentication with bounded operations, parameters and pagination |
@@ -19,9 +19,17 @@ The dashboard lists sources that are both accessible and supported by an availab
 
 Data-xpert can expose resources through its published ontology adapters. Each resource defines its fields and operations. This does not imply direct access to arbitrary REST URLs or every semantic model.
 
+## Add and reuse sources
+
+Use **Add data** in Workbench to upload files, configure database connections or manage sources. Creating or configuring connections requires data-source management permission. The Agent uses authorized connections rather than passwords supplied in chat. See [Custom SQL dashboards](./sql).
+
+The Agent checks existing sources first. When needed, analytics-definition tools list authorized inputs, inspect fields and Provider schemas, generate business mappings, preview real results and register a definition. Files, REST, MCP and Data Xpert integrations have supported paths; Workspace Script uses its own registration flow. Users do not need to fill internal IDs or complete configuration JSON.
+
+**Settings → Analytics definitions** is for inspection, correction and version management. Saving or publishing a definition grants no file, connection or upstream access and does not rewrite existing dashboards. Discover and preview a new definition before updating the dashboard draft.
+
 ## Files and scripts
 
-For filtering, grouping, sum, count, minimum and maximum, prefer a registered CSV/JSON/XLSX source without writing a script. An administrator configures the file location, format, field types and business definitions; the Assistant chooses the source and query parameters. Pages and filter values cannot replace file paths.
+For filtering, grouping, sum, count, minimum and maximum, prefer CSV/JSON/XLSX sources without writing a script. Reuse an existing definition. When one is missing, the Agent can inspect an authorized file and generate field and business mappings while the platform registers its scope and source identity. Pages and filter values cannot replace file paths.
 
 Refresh rereads the source file. After updating content at the same path, refresh to see new results. Changed file configuration or field contracts require discovery and query validation again. XLSX does not execute formulas and rejects formula cells by default. Explicit cached-value mode reads existing results without guaranteeing recalculation.
 
@@ -29,7 +37,7 @@ Use Workspace Python/JavaScript for complex cleaning or combining sources. Place
 
 Refresh runs the script again against currently authorized inputs. A definition can pin code or read current code on each execution. This is separate from refreshing input data: fixed code does not freeze the business rows in a file.
 
-Scripts currently use standard libraries and UTF-8 files. They do not automatically install pandas or npm packages. Complex processing or large inputs may require a smaller scope or a different source query.
+Scripts can query declared upstream bindings for SQL, files or other supported sources, then process the returned Dataset. They do not receive connection credentials or replace entire upstream SQL statements through parameters. Scripts use standard libraries and UTF-8 files, without automatic pandas or npm installation. Complex processing or large inputs may require a smaller scope or a different source query.
 
 ## Filters and refresh
 
@@ -47,7 +55,7 @@ Deploy Live Dashboard and required source plugins, configure the required databa
 
 After upgrading the dashboard plugin, also update the Assistant's installed dashboard skill and verify its content. A plugin update alone does not replace existing skill copies.
 
-One platform query is limited to 30 seconds, 1,000 rows and 2 MB. Declarative file input is limited to 8 MB and 50,000 rows; oversized input fails instead of silently producing partial totals. Scripts have separate file and invocation limits. Aggregate at the source where appropriate. Repeatedly fetching truncated data does not establish a complete result.
+The current platform query budget is 30 seconds, 1,000 rows and 2 MB. Declarative file input is limited to 8 MB and 50,000 rows; oversized input fails instead of silently producing partial totals. Acceptance by Asset Library's upload does not prove that a file fits analytics input limits. Scripts have separate file and invocation limits. Aggregate at the source where appropriate. Repeatedly fetching truncated data does not establish a complete result.
 
 See [Troubleshooting](./troubleshooting) for query failures.
 

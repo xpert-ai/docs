@@ -1,0 +1,75 @@
+---
+title: "Architecture and execution"
+description: "Understand the roles of Agents, Bindings, Datasets, Analytics Providers, platform runtimes and dashboard rendering."
+---
+
+OpenXpertData uses **source → Binding → query execution → Dataset → dashboard**. SQL, files and ontology sources retain their native query semantics while returning typed datasets. Standard charts and HTML share the same data-access boundary.
+
+## Responsibilities
+
+| Layer | Responsibility |
+| --- | --- |
+| Agent and Live Dashboard tools | Discover sources, understand metrics, write queries and pages, preview and save drafts |
+| Live Dashboard service | Controls and Bindings, save validation, HTML preflight, editing, sharing and Workbench views |
+| Xpert Analytics Runtime | Actor and source authorization, parameters, Provider dispatch, execution budgets, normalization and access revalidation |
+| Analytics Provider | Source-specific discovery, query payload, execution adaptation and native value conversion |
+| DataSource Runtime and database driver | Connection configuration, credentials, database access, read-only SQL policy, cancellation and transport bounds |
+| Platform Artifacts and files | Identity, content storage, draft revisions, immutable published versions, concurrency and permissions |
+| Standard renderer / HTML page | Display Datasets and request data through declared bindings and controls |
+
+xpert-data supplies the application and plugins without introducing another account, credential or dashboard-storage service. Xpert Platform is an external dependency; SQL database drivers are deployed separately too.
+
+## Authoring and viewing paths
+
+```mermaid
+flowchart TD
+  U[Business request] --> A[Agent and LiveDashboard tools]
+  A --> B[Discover, construct Binding, preview]
+  B --> R[Xpert Analytics Runtime]
+  B --> S[Save Artifact draft: Bindings, controls, page]
+  S --> V[Open, filter, refresh]
+  V --> Q[Server reads saved Binding]
+  Q --> R
+  R --> P[Analytics Provider]
+  P --> D[DataSource runtime and database driver]
+  D --> DB[(Business database)]
+  DB --> T[Normalized Dataset]
+  T --> W[Standard chart or HTML page]
+```
+
+During authoring, the Agent generates and repairs queries against authorized sources. `dashboard_preview` returns a current-run receipt used by creation tools; invented rows cannot replace a real query. Saving revalidates queries, applicable filters and the page before writing a draft. A published version requires user confirmation.
+
+Viewing does not require a model call. The page submits binding IDs and control values. The server obtains queries from an accessible draft or published version and calls Analytics Runtime. HTML uses `window.xpertLiveArtifact` for querying, subscriptions and refresh. That interface cannot replace SQL, credentials, sources or execution identity.
+
+## Three core objects
+
+| Object | Role |
+| --- | --- |
+| Source | Identity of an authorized resource: a database DataSource, versioned analytics Definition or Artifact |
+| Binding | A repeatable request containing a source, Provider, operation, native payload, parameters and output contract |
+| Dataset | A query result with fields, rows, completeness and fetch information, reusable by multiple page components |
+
+For SQL Providers, `payload.sql` contains SQL and `parameterOrder` defines placeholder order. `parameters` maps page controls to typed values; `output` maps aliases to stable fields, dimensions/measures and grain. The dashboard does not parse and rewrite every SQL dialect. Providers supply dialect guidance, while data-source boundaries enforce execution policy.
+
+Files, REST/MCP and ontology sources use their own payloads; SQL is not the common protocol. Workspace Script can declare several upstream Bindings and process their Datasets without obtaining database credentials.
+
+## Authorization, completeness and refresh
+
+- Agent or page payloads cannot choose another tenant, organization, user or connection password.
+- Discovery and queries use current source access, with source and authorization checks after execution too.
+- Parameter types, allowed values and SQL bindings are checked separately. Read-only execution, cancellation and limits are enforced by services and drivers.
+- Results carry completeness information. Partial or truncated data must remain marked; samples and pages cannot be presented as complete business totals.
+- The current SQL Providers do not implement platform result-reuse authorization, so queries reach the database. Other Providers may reuse results when explicitly supported and reauthorized. Asset-directory caching is separate from query-result reuse.
+- Account shares use viewer permissions. Tokens pin a version and approved queries, with continued authorization checks. Saving a definition does not copy source permissions.
+
+Page timers are not background scheduling. Pinning or restoring a published version does not freeze business data at the source.
+
+## Code entry points
+
+- [Agent tools and preview receipts](https://github.com/xpert-ai/xpert-data/blob/main/packages/live-dashboard/src/lib/middleware.ts)
+- [Dashboard save, open and query service](https://github.com/xpert-ai/xpert-data/blob/main/packages/live-dashboard/src/lib/dashboard.service.ts)
+- [Querying saved Bindings](https://github.com/xpert-ai/xpert-data/blob/main/packages/live-dashboard/src/lib/dashboard-queries.ts)
+- [PostgreSQL Provider](https://github.com/xpert-ai/xpert-data/blob/main/packages/analytics-postgres/src/lib/provider.ts) and [MySQL/Doris Provider](https://github.com/xpert-ai/xpert-data/blob/main/packages/analytics-mysql/src/lib/provider.ts)
+- [xpert-data architecture guide](https://github.com/xpert-ai/xpert-data/blob/main/docs/architecture.md)
+
+These describe code capabilities. A deployment still needs verified plugin loading, permissions and runtimes. See [Custom SQL](./sql) and [Install and get started](./install) for the workflow.

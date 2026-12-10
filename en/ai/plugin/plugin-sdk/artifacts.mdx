@@ -192,7 +192,7 @@ After validating its Binding, a SQL Provider can call `authorizeDataSourceTokenS
 
 Only a digest is stored; the secret is returned only at creation. The page is `/artifacts/open/<share-id>#token=<credential>`. The host submits `X-Artifact-Token` without sending it to the plugin iframe, request URL or logs. Rotation invalidates the old credential; expiry, revocation and authorizer permission loss block further access. Tokens grant no draft, Project identity, account-API or arbitrary-source-query access.
 
-Fixed-version queries are not frozen snapshots, and token access is not credential-free publication. For recipients, scope confirmation, replacement and iframe examples, see [Live Dashboard sharing](/en/ai/live-dashboard/sharing).
+Fixed-version queries are not frozen snapshots, and token access is not credential-free publication. For recipients, scope confirmation, replacement and iframe examples, see [Live Dashboard sharing](/en/ai/data/sharing).
 
 ## Project library references and copies
 

@@ -1,0 +1,89 @@
+---
+title: "Create dashboards with custom SQL"
+description: "Let an Agent discover database structure, write parameterized read-only SQL and save verified queries in dashboards with filters and refresh."
+---
+
+OpenXpertData supports Agent-authored custom SQL and changes to existing queries. SQL is saved in a dashboard binding, and both standard charts and HTML/ECharts consume its results. Filtering, refresh and reopening execute the saved query without asking the model to generate SQL again.
+
+## Supported databases and setup
+
+| Database | Analytics Provider | Filter placeholders |
+| --- | --- | --- |
+| PostgreSQL | `postgres.sql` | Positional parameters such as `$1` and `$2` |
+| MySQL | `mysql.sql` | `?`, with a parameter position for each occurrence |
+| Apache Doris | `doris.sql` | `?`; the internal catalog is supported |
+
+An administrator must install both the database driver and Analytics Provider, configure the connection and grant the current user the required source access. The Assistant needs Live Dashboard tools. Saving HTML also requires a working Browser Runtime.
+
+The driver handles connections and execution; the Analytics Provider adapts queries for dashboards. Installing only one does not establish a working dashboard connection. Direct SQL needs no ontology model. Data Xpert ontology sources use their published Action contracts rather than this SQL payload.
+
+## Describe the request
+
+Name the configured connection and define the metric and filters. For example:
+
+> Use the Sales database and inspect the orders table and field descriptions first. Calculate net sales as paid amount minus refunds for paid orders, grouped by region. Write read-only SQL with an all-regions option and individual region filters. Create an HTML/ECharts dashboard, save an unpublished draft, and verify filtering, refresh and reopening.
+
+You can also supply existing SQL and explain which semantics to preserve and which interactions to add. The Agent must still inspect actual tables, parameters and output fields and run a real preview. Do not put passwords, connection strings or API tokens in the request.
+
+## From query to dashboard
+
+1. `dashboard_list_sources` lists accessible sources with available Providers.
+2. `dashboard_discover` browses tables and views, fields, comments, keys and the query contract. The Provider supplies dialect, parameter-binding and result-type guidance.
+3. The Agent constructs a Binding and executes `dashboard_preview`; an existing complete Binding can use `dashboard_preview_binding`. Success returns a current-run `previewId`, fields, sample rows and completeness information.
+4. The Agent completes applicable filter checks returned by the preview, then writes standard charts or an HTML page.
+5. `dashboard_create` or `dashboard_create_html` saves a draft using preview receipts. The server rechecks access and executes the queries; HTML also passes page preflight.
+
+The Agent can repair a query using its error and preview again. Completion requires a successful draft save. SQL generation, a successful query or an HTML file alone is not a save receipt.
+
+## Example query definition
+
+This PostgreSQL example assumes discovered fields, non-null amounts and consistent units. Adapt it to your actual schema and business rules:
+
+```sql
+SELECT region, SUM(paid_amount - refund_amount) AS net_sales
+FROM reporting.orders
+WHERE payment_status = 'paid'
+  AND ($1::text IS NULL OR region = $1::text)
+GROUP BY region
+```
+
+Its Provider payload is:
+
+```json
+{
+  "sql": "SELECT region, SUM(paid_amount - refund_amount) AS net_sales FROM reporting.orders WHERE payment_status = 'paid' AND ($1::text IS NULL OR region = $1::text) GROUP BY region",
+  "parameterOrder": ["region"]
+}
+```
+
+This is a query payload, not a complete Binding. The full definition also includes:
+
+| Part | Purpose |
+| --- | --- |
+| `source` | An authorized platform source reference, without connection passwords |
+| `providerId`, `operation`, `contractVersion` | Provider identity and operation contract |
+| `payload` | SQL, parameter order and optional database/schema location |
+| `parameters` | Parameter types, defaults and associated `controlId` values |
+| `output` | Dataset identity, aliases, logical types, dimensions/measures and grain |
+
+Here, `region` is a dimension with `null` meaning all regions. `net_sales` is a monetary measure whose output type must match the database result. Preserve decimal precision rather than converting to floating point without an explicit decision.
+
+Parameter values remain separate from SQL. Cast nullable PostgreSQL placeholders explicitly, such as `$1::text`. For MySQL/Doris, `(? IS NULL OR region = ?)` needs `parameterOrder: ["region", "region"]`. Parameters bind values, not table names, column names or SQL fragments.
+
+## Filters, refresh and later edits
+
+The page submits a binding ID and control values. The server reads saved SQL, rechecks access and executes it. HTML uses `window.xpertLiveArtifact.query(bindingId, controls)` or `refresh(bindingId)`. The page query interface does not accept replacement SQL or sources.
+
+Multiple KPIs, charts and tables can reuse one SQL result. Separate queries can use separate Bindings. A SQL Provider does not automatically join independent connections; combine data at the source or use a [script dataset with declared upstream Bindings](./data-sources).
+
+Changing a metric, SQL, source or parameter requires a new preview and draft save. Refresh alone does not alter the definition. Authors can inspect the actual query and output mapping in the Sources panel; see [Source inspection](./assets#inspect-data-sources).
+
+## Execution boundaries
+
+- Queries must satisfy the driver's read-only policy. PostgreSQL/MySQL use driver read-only transactions; Doris also depends on appropriate read-only database privileges.
+- There is no general entry point for arbitrary DDL/DML, external catalogs or federated SQL across connections.
+- The current platform implementation budgets up to 30 seconds and 1,000 returned rows per query. Aggregate large tables at the intended grain and check completeness; truncated detail is not a complete result.
+- Handle decimal/int64 values, timezones, duplicate aliases and aggregation grain explicitly. A rendered chart does not prove correct business semantics.
+- Specialized Assistants can restrict final Providers with `allowedFinalProviders`, for example to `workspace_script.query`. Without that option, SQL Bindings can be saved directly. With it, SQL can remain a declared upstream input of a script.
+
+Current source permissions or approved sharing authorization always govern data access. See [Architecture and execution](./architecture) for the responsibility boundaries.

@@ -123,43 +123,54 @@ external text-copy imports and knowledge reuse. Runtime/API details stay in Plug
 SDK Core; planning and execution remain in Projects & Tasks. Verify deployment and
 actual editor behavior separately from documentation checks.
 
-## Live Dashboard product documentation
+## Data / OpenXpertData product documentation
 
-AI → Live Dashboard (实时看板) is a separate tab after Projects & Tasks, mirrored
-in `en` and `zh-Hans`. Its seven task-oriented pages live under
-`{language}/ai/live-dashboard/`:
+AI → Data (数据) is a separate tab after Projects & Tasks, mirrored
+in `en` and `zh-Hans`. Its ten pages live under
+`{language}/ai/data/`:
 
 | Route suffix | User task |
 | --- | --- |
-| `index` | Understand live dashboards, drafts and versioned definitions |
-| `install` | Install the required capabilities and verify a first dashboard |
+| `index` | Understand OpenXpertData, live dashboards and available sources |
+| `install` | Reuse or prepare a platform, then verify the bundled hotel HTML draft |
 | `create` | Describe a business request, open the card and verify the result |
 | `edit` | Continue editing the same dashboard and confirm publication |
 | `data-sources` | Choose supported sources, files and refresh behavior |
+| `sql` | Author and verify parameterized read-only SQL for live dashboards |
+| `assets` | Explore examples, use templates, browse assets and inspect or migrate dashboards |
 | `sharing` | Share with accounts or token holders, and embed a published dashboard |
+| `architecture` | Understand Agent, Binding, Dataset, Provider and platform responsibilities |
 | `troubleshooting` | Resolve save, chart, filter, version and access problems |
 
 The AI overview at `{language}/ai/getting-started/index` is the first page under
-Getting Started and features a Live Dashboard entry. Keep the general Artifact
+Getting Started and features an OpenXpertData entry. Keep the general Artifact
 overview under AI → Agent → Artifacts, and cross-link to the dashboard section
 from conversation, data source and ontology Workbench guides.
 
 Keep this order in `navigation-order-tree.json` as well as `docs.json`, and keep
-the tab's bilingual labels in `display-name-overrides.json`, so navigation
-regeneration retains the reading flow. The 12 previous
-`/{language}/ai/agent/artifacts/dashboard-*` routes redirect to their new pages
-through `docs.json`'s `redirects` array; preserve these mappings when reorganizing
-navigation. Internal links should point directly to the new routes.
+the tab's bilingual labels in `display-name-overrides.json`. The directory/order
+slug is `data`; the product-scoped `ai/data` display override names this tab
+Data / 数据, while the top-level `data` product remains Ontology / 本体.
+Navigation regeneration must retain these distinct labels and the page order.
+The previous `/{language}/ai/live-dashboard/*` pages and 12
+`/{language}/ai/agent/artifacts/dashboard-*` routes redirect directly to the
+corresponding `/{language}/ai/data/*` pages through `docs.json`'s `redirects`
+array. Preserve these mappings when reorganizing navigation. Internal links
+should point directly to the new routes.
 
-The pages describe existing functionality;
-they do not schedule feature development or promise general public-package availability.
-Internal architecture, contracts and verification limits belong in the Xpert source
-repository's `docs/{language}/guides/artifacts-dashboard/` feature documentation.
+Use the current xpert-data source, provider contracts and getting-started guide
+as the product reference. The pages describe existing functionality, not a promise
+that every installed release has it. The advanced SQL and architecture pages explain
+the execution boundary and link to implementation sources; detailed SDK contracts
+remain in platform and plugin documentation. Do not require manual internal IDs,
+configuration JSON or a business database for the bundled first-use example.
 
 When updating these pages, distinguish saved definitions from data snapshots, page
 timers from background subscriptions, draft revisions from formal versions, and
-team read-only sharing from private Workspace script dependencies. Keep commands,
-local accounts, test receipts and release checklists out of the product workflow.
+team read-only sharing from private Workspace script dependencies. Keep local accounts,
+test receipts and release checklists out of product workflows. Put setup commands
+in the installation guide only. Validate bilingual parity, local links, navigation
+regeneration and the Mintlify build without rewriting unrelated curated tabs.
 
 ## Bosi App product documentation
 

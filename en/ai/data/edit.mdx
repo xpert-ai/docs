@@ -11,7 +11,7 @@ Open the target in Live dashboards, then describe the change:
 
 The Assistant reads the current content and saves changes to the same dashboard. Style-only edits retain the data configuration. Metric, source or filter-semantic changes require fresh queries and validation.
 
-When discussing several dashboards, select the target through its card or the searchable selector first. Without a selection, the Assistant should resolve the intended item rather than guess the newest one.
+When discussing several dashboards, select the target through its card or Asset Library first. Without a selection, the Assistant should resolve the intended item rather than guess the newest one.
 
 ## Drafts and formal versions
 
@@ -43,6 +43,14 @@ The version menu opens historical formal versions. Their layout, data configurat
 
 A chat card records the state saved during that reply. An old draft card opens the current saved draft, not an intermediate historical revision. A card explicitly targeting a formal historical version opens that version. Reloading chat does not automatically open every card.
 
-There is no browsable intermediate-draft history, one-click rollback or simultaneous team editing UI. Publish a formal version to preserve a reviewed definition. This freezes the definition, not its data results.
+There is no browsable intermediate-draft history. Publish a formal version to preserve a reviewed definition. This freezes the definition, not its data results.
+
+## Restore a published version as a draft
+
+Open the desired published version in version history. With editing access, choose **Restore as draft** from the additional-actions menu. Review the confirmation that this replaces the current working draft; cancelling retains it.
+
+Restoration rechecks current data access, queries and the page, retaining the version's pinned frontend libraries. Success creates a new draft revision of the same dashboard. Existing published versions and shares do not change automatically. Review and publish separately to release the restored content.
+
+Concurrent edits or publication cause a conflict rather than overwriting another change. Restoration does not recover historical business data or automatically create a second dashboard.
 
 After publication, you can [share with your team](./sharing).

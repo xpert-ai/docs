@@ -437,18 +437,21 @@
                 ]
               },
               {
-                "tab": "Live Dashboard",
+                "tab": "Data",
                 "groups": [
                   {
                     "group": "Default",
                     "pages": [
-                      "en/ai/live-dashboard/index",
-                      "en/ai/live-dashboard/install",
-                      "en/ai/live-dashboard/create",
-                      "en/ai/live-dashboard/edit",
-                      "en/ai/live-dashboard/data-sources",
-                      "en/ai/live-dashboard/sharing",
-                      "en/ai/live-dashboard/troubleshooting"
+                      "en/ai/data/index",
+                      "en/ai/data/install",
+                      "en/ai/data/create",
+                      "en/ai/data/edit",
+                      "en/ai/data/data-sources",
+                      "en/ai/data/sql",
+                      "en/ai/data/assets",
+                      "en/ai/data/sharing",
+                      "en/ai/data/architecture",
+                      "en/ai/data/troubleshooting"
                     ]
                   }
                 ]
@@ -1400,18 +1403,21 @@
                 ]
               },
               {
-                "tab": "实时看板",
+                "tab": "数据",
                 "groups": [
                   {
                     "group": "默认",
                     "pages": [
-                      "zh-Hans/ai/live-dashboard/index",
-                      "zh-Hans/ai/live-dashboard/install",
-                      "zh-Hans/ai/live-dashboard/create",
-                      "zh-Hans/ai/live-dashboard/edit",
-                      "zh-Hans/ai/live-dashboard/data-sources",
-                      "zh-Hans/ai/live-dashboard/sharing",
-                      "zh-Hans/ai/live-dashboard/troubleshooting"
+                      "zh-Hans/ai/data/index",
+                      "zh-Hans/ai/data/install",
+                      "zh-Hans/ai/data/create",
+                      "zh-Hans/ai/data/edit",
+                      "zh-Hans/ai/data/data-sources",
+                      "zh-Hans/ai/data/sql",
+                      "zh-Hans/ai/data/assets",
+                      "zh-Hans/ai/data/sharing",
+                      "zh-Hans/ai/data/architecture",
+                      "zh-Hans/ai/data/troubleshooting"
                     ]
                   }
                 ]
@@ -1988,51 +1994,51 @@
   "redirects": [
     {
       "source": "/en/ai/agent/artifacts/dashboard-overview",
-      "destination": "/en/ai/live-dashboard/index"
+      "destination": "/en/ai/data/index"
     },
     {
       "source": "/en/ai/agent/artifacts/dashboard-create",
-      "destination": "/en/ai/live-dashboard/create"
+      "destination": "/en/ai/data/create"
     },
     {
       "source": "/en/ai/agent/artifacts/dashboard-edit",
-      "destination": "/en/ai/live-dashboard/edit"
+      "destination": "/en/ai/data/edit"
     },
     {
       "source": "/en/ai/agent/artifacts/dashboard-data-sources",
-      "destination": "/en/ai/live-dashboard/data-sources"
+      "destination": "/en/ai/data/data-sources"
     },
     {
       "source": "/en/ai/agent/artifacts/dashboard-share",
-      "destination": "/en/ai/live-dashboard/sharing"
+      "destination": "/en/ai/data/sharing"
     },
     {
       "source": "/en/ai/agent/artifacts/dashboard-troubleshooting",
-      "destination": "/en/ai/live-dashboard/troubleshooting"
+      "destination": "/en/ai/data/troubleshooting"
     },
     {
       "source": "/zh-Hans/ai/agent/artifacts/dashboard-overview",
-      "destination": "/zh-Hans/ai/live-dashboard/index"
+      "destination": "/zh-Hans/ai/data/index"
     },
     {
       "source": "/zh-Hans/ai/agent/artifacts/dashboard-create",
-      "destination": "/zh-Hans/ai/live-dashboard/create"
+      "destination": "/zh-Hans/ai/data/create"
     },
     {
       "source": "/zh-Hans/ai/agent/artifacts/dashboard-edit",
-      "destination": "/zh-Hans/ai/live-dashboard/edit"
+      "destination": "/zh-Hans/ai/data/edit"
     },
     {
       "source": "/zh-Hans/ai/agent/artifacts/dashboard-data-sources",
-      "destination": "/zh-Hans/ai/live-dashboard/data-sources"
+      "destination": "/zh-Hans/ai/data/data-sources"
     },
     {
       "source": "/zh-Hans/ai/agent/artifacts/dashboard-share",
-      "destination": "/zh-Hans/ai/live-dashboard/sharing"
+      "destination": "/zh-Hans/ai/data/sharing"
     },
     {
       "source": "/zh-Hans/ai/agent/artifacts/dashboard-troubleshooting",
-      "destination": "/zh-Hans/ai/live-dashboard/troubleshooting"
+      "destination": "/zh-Hans/ai/data/troubleshooting"
     },
     {
       "source": "/en/ai/tag/index",
@@ -2505,6 +2511,86 @@
     {
       "source": "/zh-Hans/ai/workflow/agent-middleware",
       "destination": "/zh-Hans/ai/agent/workflow/agent-middleware"
+    },
+    {
+      "source": "/en/ai/live-dashboard/architecture",
+      "destination": "/en/ai/data/architecture"
+    },
+    {
+      "source": "/en/ai/live-dashboard/assets",
+      "destination": "/en/ai/data/assets"
+    },
+    {
+      "source": "/en/ai/live-dashboard/create",
+      "destination": "/en/ai/data/create"
+    },
+    {
+      "source": "/en/ai/live-dashboard/data-sources",
+      "destination": "/en/ai/data/data-sources"
+    },
+    {
+      "source": "/en/ai/live-dashboard/edit",
+      "destination": "/en/ai/data/edit"
+    },
+    {
+      "source": "/en/ai/live-dashboard/index",
+      "destination": "/en/ai/data/index"
+    },
+    {
+      "source": "/en/ai/live-dashboard/install",
+      "destination": "/en/ai/data/install"
+    },
+    {
+      "source": "/en/ai/live-dashboard/sharing",
+      "destination": "/en/ai/data/sharing"
+    },
+    {
+      "source": "/en/ai/live-dashboard/sql",
+      "destination": "/en/ai/data/sql"
+    },
+    {
+      "source": "/en/ai/live-dashboard/troubleshooting",
+      "destination": "/en/ai/data/troubleshooting"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/architecture",
+      "destination": "/zh-Hans/ai/data/architecture"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/assets",
+      "destination": "/zh-Hans/ai/data/assets"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/create",
+      "destination": "/zh-Hans/ai/data/create"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/data-sources",
+      "destination": "/zh-Hans/ai/data/data-sources"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/edit",
+      "destination": "/zh-Hans/ai/data/edit"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/index",
+      "destination": "/zh-Hans/ai/data/index"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/install",
+      "destination": "/zh-Hans/ai/data/install"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/sharing",
+      "destination": "/zh-Hans/ai/data/sharing"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/sql",
+      "destination": "/zh-Hans/ai/data/sql"
+    },
+    {
+      "source": "/zh-Hans/ai/live-dashboard/troubleshooting",
+      "destination": "/zh-Hans/ai/data/troubleshooting"
     }
   ]
 }

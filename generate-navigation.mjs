@@ -782,7 +782,8 @@ async function buildNavigationForLanguage(language, docs, contentRootAbs, update
       const tabSlug = tabDir.name;
       const tabAbs = path.join(productAbs, tabSlug);
 
-      const tabName = toDisplayName(tabSlug, language);
+      const tabName = DISPLAY_NAME_OVERRIDES?.[language]?.[`${productSlug}/${tabSlug}`]
+        ?? toDisplayName(tabSlug, language);
       const groupOrderMap = getGroupOrderMap(productSlug, tabSlug);
       const toPageOrderKey = (pagePath) =>
         toTabRelativePagePath(pagePath, language, productSlug, tabSlug);

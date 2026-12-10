@@ -3,7 +3,7 @@ title: "Sharing, token access and embedding"
 description: "Share published dashboards with organization members or specific accounts, or authorize token holders to query live data without signing in."
 ---
 
-Sharing exposes published versions only; drafts remain private. Open a dashboard in Workbench, select **Team sharing**, then choose **Share link** or **Token access** for your audience. You need permission to manage its sharing. If it only has a draft, [review and publish a version](./edit) first.
+Sharing exposes published versions only. Drafts retain authoring access rules and are not exposed by sharing links. Open a dashboard in Workbench, select **Team sharing**, then choose **Share link** or **Token access** for your audience. You need permission to manage its sharing. If it only has a draft, [review and publish a version](./edit) first.
 
 ## Choose an access method
 
@@ -53,7 +53,7 @@ You need dashboard sharing-management permission and permission to share each so
 | Source | Additional requirement |
 | --- | --- |
 | Project file data: CSV, JSON, XLSX | Manage permission on the source Project |
-| PostgreSQL, MySQL, Doris, HANA | View and edit permissions on the corresponding data source, with compatible plugins supporting token sharing |
+| PostgreSQL, MySQL, Doris | View and edit permissions on the corresponding data source, with compatible plugins supporting token sharing |
 | Other sources | Explicit token-authorization support; unsupported sources block creation |
 
 Approval covers all query bindings and fields listed for the selected published version. The sharing panel cannot further trim fields or define per-customer row scopes. Change the dashboard query, publish a new version and approve it again for a narrower scope. Visitors can change published filters, but cannot submit arbitrary SQL or replace a source.

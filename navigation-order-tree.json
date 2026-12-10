@@ -268,16 +268,20 @@
           ]
         },
         {
-          "slug": "live-dashboard",
+          "slug": "data",
           "groups": [
             {
               "slug": "__default__",
               "pages": [
                 "index",
+                "install",
                 "create",
                 "edit",
                 "data-sources",
+                "sql",
+                "assets",
                 "sharing",
+                "architecture",
                 "troubleshooting"
               ]
             }

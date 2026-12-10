@@ -9,6 +9,12 @@ Choose an Assistant with live dashboard tools and confirm access to the source. 
 
 You do not need to provide database passwords, API tokens or hand-written queries. Use the configured source name. If names are ambiguous, ask the Assistant to list available sources and resolve the target first.
 
+## Try a bundled example first
+
+In **Explore examples → Analysis & insights**, choose **Hotel operations → Start this task** and send the prepared request with its attachments. This HTML example includes synthetic bookings and a reference page, so no additional upload is needed. The Agent writes and saves a new draft from that reference. See [Install and get started](./install) for expected values and checks.
+
+Template Library also provides built-in analysis templates, themes and components. Using a template prepares a conversation for you to send; it does not immediately create or publish a dashboard. See [Assets, examples and templates](./assets).
+
 ## Describe the request
 
 Include the **source, metric definition, period, grouping, filters and layout**. Replace the example source name with your own:
@@ -25,15 +31,17 @@ For complex file processing:
 
 > Use Python to process workspace sales/orders.csv with the accompanying metric definitions. Create monthly net sales by region, with a region filter and refresh that rereads the latest file.
 
+With a configured PostgreSQL, MySQL or Doris connection, you can ask the Agent to inspect tables and write [custom SQL](./sql). The read-only query and parameters are saved with the dashboard and reused for filtering and refresh.
+
 These are example requests; they do not create the named sources or files. You can also request standard charts and refine the presentation later.
 
 ## What the Assistant does
 
-The Assistant discovers the source, reads fields and business descriptions, previews real data and generates the page. Ambiguous metrics or missing fields require clarification, not a substituted metric.
+The Assistant first checks existing sources, reads fields and business descriptions, previews real data and generates the page. It should complete authorized, well-defined work autonomously and collect genuine decisions about ambiguous metrics, target sources or missing inputs into one request. It must not substitute another metric. Reuse a suitable source; when an analytics definition is missing for files or supported integrations, the Agent can inspect actual inputs and register one.
 
 Saving checks data configuration and filters. HTML also receives checks for initial queries and runtime errors during select, button and refresh interactions. A successful save produces a chat resource card identifying a working draft. Initial generation does not automatically publish a formal version. These checks cover a bounded set of native controls, not every custom interaction or business definition; still compare the total, chart and details when reviewing the page.
 
-An HTML file or a reply saying “done” is not proof of a saved dashboard. Check the save status and a draft that reopens in Workbench. If the card is missing, search the live dashboard selector for the saved item; see [Troubleshooting](./troubleshooting).
+An HTML file or a reply saying “done” is not proof of a saved dashboard. Check the save status and a draft that reopens in Workbench. If the card is missing, search Asset Library for the saved item; see [Troubleshooting](./troubleshooting).
 
 ## Open and check
 

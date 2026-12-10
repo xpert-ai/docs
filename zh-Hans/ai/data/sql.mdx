@@ -1,0 +1,89 @@
+---
+title: "用自定义 SQL 创建看板"
+description: "让 Agent 发现数据库结构、编写参数化只读 SQL，并把验证后的查询保存为可筛选和刷新的看板。"
+---
+
+OpenXpertData 支持 Agent 根据业务需求编写或修改自定义 SQL。查询保存在看板的数据绑定中，标准图表与 HTML/ECharts 都可以消费其结果。后续筛选、刷新和重新打开执行已保存的查询，不需要模型每次重新生成 SQL。
+
+## 支持范围与准备
+
+| 数据库 | Analytics Provider | 筛选占位符 |
+| --- | --- | --- |
+| PostgreSQL | `postgres.sql` | `$1`、`$2` 等位置参数 |
+| MySQL | `mysql.sql` | `?`，每次出现对应一个参数位置 |
+| Apache Doris | `doris.sql` | `?`；当前支持内置 Catalog |
+
+管理员需要同时安装对应的数据库驱动和 Analytics Provider，配置数据库连接，并授予当前用户必要的数据源访问权。助理还需启用 Live Dashboard 工具。HTML 保存另需可用的 Browser Runtime。
+
+数据库驱动负责连接和执行，Analytics Provider 负责将查询接入看板。只安装其中一个不代表看板已经可以使用该连接。直接 SQL 路径不要求先建立本体模型；Data Xpert 本体来源通过自己已发布的 Action 查询，不能套用这里的 SQL payload。
+
+## 向 Agent 描述需求
+
+使用平台中的连接名称、明确指标口径和筛选要求。例如：
+
+> 使用“销售数据库”，先检查订单表和字段说明。净销售额按实付减退款计算，只统计已支付订单，按区域汇总。编写只读 SQL，提供“全部”和具体区域筛选，生成 HTML/ECharts 看板并保存未发布草稿。请验证筛选、刷新和重新打开。
+
+也可以提供已有 SQL，说明需要保留的口径和想增加的交互。Agent 仍需核对实际表结构、参数和输出字段，并执行真实预览。不要把密码、连接串或 API Token 写进提示词。
+
+## 从查询到看板
+
+1. `dashboard_list_sources` 列出当前可访问且有可用 Provider 的来源。
+2. `dashboard_discover` 浏览表和视图，检查字段、注释、键及查询契约。Provider 返回方言、参数绑定和结果类型说明。
+3. Agent 构造 Binding，通过 `dashboard_preview` 执行；已有完整 Binding 可交给 `dashboard_preview_binding`。成功后返回本次运行的 `previewId`、字段、样例行与完整性信息。
+4. Agent 按预览返回的要求完成适用的筛选测试，再编写标准图表或 HTML 页面。
+5. `dashboard_create` 或 `dashboard_create_html` 引用预览凭证保存草稿。服务端再次验证访问权和实际查询，HTML 还要通过页面预检。
+
+SQL 出错时，Agent 可根据错误修正后再次预览。只有成功保存的草稿才能作为完成结果；生成 SQL、查询成功或写出 HTML 都不是保存回执。
+
+## 查询定义示例
+
+以下 PostgreSQL 示例假设订单金额均非空、单位一致，并且字段已经过实际发现。请按自己的表结构和业务规则调整：
+
+```sql
+SELECT region, SUM(paid_amount - refund_amount) AS net_sales
+FROM reporting.orders
+WHERE payment_status = 'paid'
+  AND ($1::text IS NULL OR region = $1::text)
+GROUP BY region
+```
+
+Provider payload 为：
+
+```json
+{
+  "sql": "SELECT region, SUM(paid_amount - refund_amount) AS net_sales FROM reporting.orders WHERE payment_status = 'paid' AND ($1::text IS NULL OR region = $1::text) GROUP BY region",
+  "parameterOrder": ["region"]
+}
+```
+
+这只是查询 payload，不是完整 Binding。完整定义还包括：
+
+| 部分 | 作用 |
+| --- | --- |
+| `source` | 引用平台已授权的数据源，不包含连接密码 |
+| `providerId`、`operation`、`contractVersion` | 指定 Provider 及其操作契约 |
+| `payload` | SQL、参数顺序与可选的数据库/schema 位置 |
+| `parameters` | 声明参数类型、默认值和对应的 `controlId` |
+| `output` | 声明 Dataset、字段别名、逻辑类型、维度/度量和粒度 |
+
+示例的 `region` 是区域维度，默认值 `null` 表示全部；`net_sales` 是金额度量，输出类型应与数据库真实结果一致。若金额使用 decimal，保留精确值，不能未经确认就转为浮点数。
+
+参数值与 SQL 分开传递。PostgreSQL 的可空占位符应明确类型，例如 `$1::text`。MySQL/Doris 中 `(? IS NULL OR region = ?)` 需要 `parameterOrder: ["region", "region"]`。参数只用于值，不用于拼接表名、列名或 SQL 片段。
+
+## 筛选、刷新与后续修改
+
+页面提交绑定 ID 和控件值，服务端从已保存定义中读取 SQL，重新检查权限后执行。HTML 使用 `window.xpertLiveArtifact.query(bindingId, controls)` 或 `refresh(bindingId)`，页面查询接口不接受替换 SQL 或数据源。
+
+同一 SQL 结果可供多个 KPI、图表和明细使用。不同查询可以使用多个 Binding；跨数据源合并不由一个 SQL Provider 自动完成，需要来源侧处理或[声明上游 Binding 的脚本数据集](./data-sources)。
+
+修改指标、SQL、来源或参数时，需要重新预览和保存草稿；仅刷新不会改写定义。有定义编辑权限时，可在看板的“数据来源”面板检查实际查询和输出映射，见[来源检查](./assets#检查数据来源)。
+
+## 执行边界
+
+- 只接受符合底层驱动策略的只读查询。PostgreSQL/MySQL 使用驱动的只读事务；Doris 还需数据库账号具备适当的只读权限。
+- 不提供任意 DDL/DML、外部 Catalog 或跨连接联邦 SQL 的通用入口。
+- 当前平台实现的单次查询预算为最多 30 秒、返回最多 1,000 行。大表应先按目标粒度聚合；检查完整性提示，不把被截断的明细当作全部数据。
+- 数据库 decimal/int64、时区、重复字段别名和聚合粒度需要明确处理。图表显示正常不证明业务口径正确。
+- 专用助理可通过 `allowedFinalProviders` 限制最终来源，例如仅允许 `workspace_script.query`。未设置时可直接保存 SQL Binding；有此限制时 SQL 可以作为脚本的已声明上游输入。
+
+数据访问始终受当前权限或已批准分享授权约束。完整职责划分见[架构与执行流程](./architecture)。
