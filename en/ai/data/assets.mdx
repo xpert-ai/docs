@@ -9,18 +9,31 @@ Workbench separates saved documents from browsing views. **Explore examples, Tem
 
 **Explore examples → Analysis & insights** displays bundled examples. **Start this task** prepares pinned resources and places a request and attachments in the composer. Browsing does not create resources in bulk, and task preparation does not automatically send a request or publish a dashboard.
 
+Built-in examples and analysis templates require no manual ZIP build or upload. The first selection prepares only the pinned resource and its dependencies. An identical version is reused; conflicting content is not silently overwritten.
+
 Start with **Hotel operations**, which includes synthetic data and an HTML reference for [platform acceptance](./install). Example details retain data and tool requirements; not every external example works without configuration.
 
 Template Library offers analysis templates, visual themes and components. Built-in analysis templates include demo data. Select **Use template**, then send the prepared request. The Agent reads the HTML reference, field contract and required skills, writes a page for the request and saves a new draft. A reference page is neither a completed user dashboard nor evidence of real business data.
 
 The **My & public examples** management entry supports searching, pagination and ZIP imports. Public resources still require appropriate data and attachment access.
 
+### Import your own resource package
+
+Import a resource ZIP from resource management under **My & public examples**:
+
+1. Choose whether to reuse identical versions or create independent copies.
+2. Upload the ZIP and review resource names, versions, new/reused entries and conflicts. Uploading and preflight do not commit the import.
+3. Confirm when there are no conflicts and follow task progress. After interruption, inspect the existing task before using available resume or retry controls.
+4. Once imported, select a pinned version from your resources and prepare it for the conversation. Imports are private by default; they do not publish resources, send chat, install external connectors or grant source access.
+
+Resource-library **Public sharing** distributes resource content and dependencies; dashboard **Team sharing** provides access to a published dashboard. They serve different purposes. Built-in resource upgrades do not overwrite dashboards; see [Application upgrades](./upgrades).
+
 ## Dashboards and files in Asset Library
 
 - The current Project lists authorized dashboards and ordinary files. **All Projects** lists only Projects available to the current Assistant and account.
 - The default list groups dashboards, folders and files, with name search, collapsible groups and list/grid layouts.
 - Select a dashboard row or card to open a separate document tab. Files open through the platform's authorized preview.
-- Editors can create an empty dashboard draft, import a dashboard package, create Project folders or upload files. Existing same-name files are not overwritten.
+- Editors can create an empty dashboard draft, import a dashboard package, create Project folders or upload files. Ordinary file uploads are limited to 25 MB, and existing same-name files are not overwritten. A stored asset must still meet [ingestion and query limits](./data-sources#upload-and-query-limits-apply-separately).
 - Folders organize ordinary Project files; dashboards retain their Artifact identity. Moving files is not a dashboard migration method and may break saved source paths.
 
 Lists show type and metadata; grids generate static thumbnails on demand. A failed thumbnail does not prove that a dashboard is unavailable, and thumbnails do not indicate live data freshness.
@@ -36,6 +49,8 @@ HTML dashboards with declared component mappings also support **Inspect**, traci
 Native queries and full configuration require definition-editing permission. Read-only sharing does not receive that configuration merely because buttons are hidden, and page requests cannot submit replacement SQL or connections.
 
 ## Export and import
+
+This workflow handles **saved dashboard ZIPs**, separately from example/template resource ZIPs above. Dashboard packages migrate a work product; resource packages provide reusable authoring content.
 
 Use the dashboard's additional-actions menu to export the saved draft or published version as a ZIP containing the definition, HTML and pinned dependencies. Standard dashboards do not produce an HTML copy.
 

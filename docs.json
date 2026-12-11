@@ -453,6 +453,13 @@
                       "en/ai/data/architecture",
                       "en/ai/data/troubleshooting"
                     ]
+                  },
+                  {
+                    "group": "Administration",
+                    "pages": [
+                      "en/ai/data/admin-setup",
+                      "en/ai/data/upgrades"
+                    ]
                   }
                 ]
               },
@@ -1418,6 +1425,13 @@
                       "zh-Hans/ai/data/sharing",
                       "zh-Hans/ai/data/architecture",
                       "zh-Hans/ai/data/troubleshooting"
+                    ]
+                  },
+                  {
+                    "group": "管理",
+                    "pages": [
+                      "zh-Hans/ai/data/admin-setup",
+                      "zh-Hans/ai/data/upgrades"
                     ]
                   }
                 ]

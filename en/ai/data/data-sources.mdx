@@ -27,6 +27,34 @@ The Agent checks existing sources first. When needed, analytics-definition tools
 
 **Settings → Analytics definitions** is for inspection, correction and version management. Saving or publishing a definition grants no file, connection or upstream access and does not rewrite existing dashboards. Discover and preview a new definition before updating the dashboard draft.
 
+### Create a dataset with the file wizard
+
+1. Select the destination Project and open **Add data → Datasets → New dataset → File / table**.
+2. Upload UTF-8 CSV or a flat object-array JSON file and inspect the first 10 rows. Check leading zeros in identifiers, amounts, dates, units and null semantics.
+3. Enter a dataset name, confirm field types and roles, then select **Validate and save dataset**. A successful upload only saves the file; it does not establish dataset registration.
+4. Select the saved dataset, preview real results, then choose **Use dataset**. Review the prepared chat input, add the period, metrics and layout requirements, and send it.
+
+For XLSX, first upload the file to the Project, then configure its Project path, sheet, header and field mappings in the file dataset. Formula handling is described below. Cancelling configuration does not delete uploaded Project files. Updating rows at the same path differs from changing the field contract.
+
+### Create a dataset from a database connection
+
+1. Open **Add data → Data sources**. With data-source edit permission, choose a database type, enter connection settings, test and save. If the creation control is absent, ask an administrator to configure or authorize an existing connection.
+2. Select the connection, inspect tables or views and fields, then choose **Data preview**. A successful connection test does not grant access to every table.
+3. When the source provides a usable query, select **New dataset**, confirm its name, field roles, grain and default filters, preview and save.
+4. Select the dataset and **Use dataset**, then explain the business request in chat. For custom queries, continue with [parameterized read-only SQL](./sql).
+
+If a connection saves but analytics is unavailable, administrators check that both the database driver and Analytics Provider are loaded; see [source prerequisites](./admin-setup#4-add-capabilities-for-business-sources). Configure and verify approved REST, MCP or ontology connections before wizard or Assistant inspection and registration. Users do not manually fill internal connection IDs.
+
+### Upload and query limits apply separately
+
+| Entry or processing stage | Current limit | Meaning |
+| --- | --- | --- |
+| CSV/JSON upload wizard in Add data | 4 MB, 50,000 rows, 80 columns | Wizard ingestion limit; nested JSON and mixed field structures/types are unsupported |
+| Declarative file query input | 8 MB, 50,000 rows | Limit when querying an existing file; format and field contracts still apply |
+| Ordinary file upload in Asset Library | 25 MB | Storage-entry limit, not proof that a file is usable as analytics input |
+
+Each limit applies independently. A stored asset may still exceed ingestion or query limits; changing the upload entry does not bypass analytics restrictions. Narrow or aggregate the source where necessary, then preview again.
+
 ## Files and scripts
 
 For filtering, grouping, sum, count, minimum and maximum, prefer CSV/JSON/XLSX sources without writing a script. Reuse an existing definition. When one is missing, the Agent can inspect an authorized file and generate field and business mappings while the platform registers its scope and source identity. Pages and filter values cannot replace file paths.
@@ -53,7 +81,7 @@ The source, page and current permissions all affect refresh. Historical versions
 
 Deploy Live Dashboard and required source plugins, configure the required database drivers, ontology/MCP/OpenAPI connections or file catalogs, and enable dashboard tools and skills for the Assistant. HTML save checks require a browser runtime; scripts need a restricted Python/JavaScript runtime. Enabling the Workbench View alone does not enable tools.
 
-After upgrading the dashboard plugin, also update the Assistant's installed dashboard skill and verify its content. A plugin update alone does not replace existing skill copies.
+Use [Administrator preparation](./admin-setup) to check each dependency layer. After a plugin upgrade, use [Application updates](./upgrades) to update and publish the installed Assistant and skills, then verify its tools. A plugin update alone does not replace existing skill copies.
 
 The current platform query budget is 30 seconds, 1,000 rows and 2 MB. Declarative file input is limited to 8 MB and 50,000 rows; oversized input fails instead of silently producing partial totals. Acceptance by Asset Library's upload does not prove that a file fits analytics input limits. Scripts have separate file and invocation limits. Aggregate at the source where appropriate. Repeatedly fetching truncated data does not establish a complete result.
 

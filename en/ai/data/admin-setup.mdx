@@ -1,0 +1,120 @@
+---
+title: "Administrator preparation"
+description: "Prepare plugins, models, Project files and execution runtimes on an existing production platform so members can initialize and use OpenXpertData."
+---
+
+This page is for administrators and operators of an existing Xpert platform. Regular users start with [First use](./install); existing applications use [Application upgrades and maintenance](./upgrades). Using an existing platform does not require Docker or a source checkout on a personal computer.
+
+Available controls depend on the host version and permissions. These instructions describe preparation, not the verified state of a particular production site. If a control is missing, check the platform, account and organization before involving the responsible administrator.
+
+## Assign responsibilities and scope
+
+| Owner | Work | Completion evidence |
+| --- | --- | --- |
+| Platform super administrator | Install and activate system plugins | Selected versions are loaded and dependencies are available |
+| Platform operator | Prepare persistent files, authoring sandbox and Browser Runtime | Files can be read and written; a new HTML draft passes preflight and saves |
+| Organization application maintainer | Configure models, initialize and update the app | The app is enabled and its entry Assistant is published |
+| Project authors and managers | Select the Project, use data, review and publish dashboards | Drafts reopen, filter and refresh; publication is confirmed by a person |
+
+Live Dashboard and its analytics adapters are system plugins, installed by a **super administrator in the Default tenant's tenant scope**. Application initialization happens in the business organization. The Project determines where files and dashboards belong. These are separate scopes.
+
+## 1. Available plugins
+
+Inspect existing accounts, organizations, Projects, models and runtimes first. Add only missing capabilities and preserve configuration. Start stopped services through the existing deployment procedure; no additional platform or database reset is needed.
+
+For basic use, start with **three plugins: Live Dashboard, Analytics Files and WebTools**. They support the default authoring workflow and Hotel operations example. All other plugins below are optional: install them for the data sources you need, rather than installing the full list. Hotel operations uses file data, but the current default authoring template also requires WebTools.
+
+| Installation | NPM package | Purpose / when to install |
+| --- | --- | --- |
+| Basic | `@xpert-ai/plugin-live-dashboard` | Application, authoring template, skills, tools and Workbench views |
+| Basic | `@xpert-ai/plugin-analytics-files` | CSV, JSON and XLSX queries for Hotel operations and file analysis |
+| Basic | `@xpert-ai/plugin-web-tools` | Web search and fetching required by the default template |
+| Optional | `@xpert-ai/plugin-analytics-postgres` | PostgreSQL analytics; also requires the platform PostgreSQL driver |
+| Optional | `@xpert-ai/plugin-mysql` | MySQL / Doris data-source driver, used with the corresponding analytics adapter |
+| Optional | `@xpert-ai/plugin-analytics-mysql` | MySQL / Doris queries; requires the MySQL driver |
+| Optional | `@xpert-ai/plugin-analytics-rest` | REST data through an OpenAPI toolset |
+| Optional | `@xpert-ai/plugin-analytics-mcp` | Data through authorized MCP tools |
+| Optional | `@xpert-ai/plugin-analytics-data-xpert` | Data Xpert ontology resources |
+| Optional | `@xpert-ai/plugin-analytics-workspace-script` | Python / JavaScript datasets; requires a compatible Compute Runtime |
+
+After installing optional plugins, configure their connections, permissions or runtimes as described in [Add capabilities for business sources](#4-add-capabilities-for-business-sources). Configure a model Provider for your selected model as described in [model preparation](#2-prepare-a-model-for-the-organization).
+
+### Installation steps
+
+1. Sign in as a super administrator, switch to the **Default tenant's tenant scope**, and open **Settings → Plugins**.
+2. Under **Installed**, inspect package names, versions and states. Reuse installations that already meet the requirements.
+3. Find and install the basic plugins and your selected optional plugins in **Explore Marketplace**. If it is not listed, use **Install Plugin → NPM** and enter the package name and an explicit version in their respective fields.
+4. Select and record published stable versions compatible with the host. Packages may have different versions; the highest marketplace version or a matching SDK range does not replace compatibility verification.
+5. Wait for background application to finish. If a restart is required, use the provided control during the maintenance window or ask operators to restart through the existing deployment process. Reconnect and inspect running versions and state; check every replica in a replicated deployment.
+6. If deployment manifests pin plugin versions, update those pins while preserving other settings so a later deployment does not restore older packages.
+
+Importing an Agent Plugin resource package is not the same as installing these native plugins. Running `npm install` on a personal computer does not load a production plugin. If installation is recorded but restart is pending, finish activation instead of repeatedly uninstalling and installing.
+
+After a plugin update, also check app templates, Assistant tools and installed skills; plugin updates do not replace existing skill copies. Update existing apps through [Application upgrades and maintenance](./upgrades), preserving customizations instead of creating same-name apps or Projects.
+
+**Completion check:** all three basic plugins are available, and the app's dependency check in the business organization reports no missing requirements. Verify selected optional plugins against their intended data sources separately. A marketplace listing alone proves only discoverability.
+
+## 2. Prepare a model for the organization
+
+1. Switch to the business organization and open setup under **Explore → Live Dashboard**.
+2. Choose an authorized model with tool calling. If none is available, select **Configure model provider** under **Connect model**; older builds can use the model settings page at `/settings/copilot`.
+3. Enter the provider, connection and model information, put the key in the credential field, verify the connection, then select **Save model and continue**. Ask the platform administrator to install a missing model Provider.
+4. Select the application's primary model. This applies to the app without changing the organization default. Basic dashboard authoring needs no embedding model or knowledge base.
+
+After connection verification, use Hotel operations to check multi-step tool calls, skill reading and draft saving. Keep keys in platform credential forms, not chat, HTML or resource packages.
+
+## 3. Prepare files and execution runtimes
+
+| Capability | Purpose | Needed for Hotel operations? |
+| --- | --- | --- |
+| Authoring sandbox and persistent Project files | Read data and skills; write the page | Yes |
+| Browser Runtime | HTML save preflight and asset-grid thumbnails | Yes |
+| Compute Runtime | Python/JavaScript queries through Workspace Script | No; prepare it when using script sources |
+
+### Project files and the authoring sandbox
+
+Reuse the host's sandbox Provider and file storage. Verify that the API and execution environment use matching file mounts or transfer scopes, with Project files remaining accessible after service restarts. The authoring template enables Sandbox, SandboxFile and skills; users do not manually copy skill directories.
+
+After initializing the app, upload a small nonsensitive CSV to a verification Project and ask the Assistant to read its columns and row count. Ask it to create a small text file under a new name, then open it from Asset Library. Successful upload does not establish sandbox read access, and a chat reply does not establish working file tools.
+
+The authoring sandbox handles files and authoring, while Browser Runtime handles HTML preflight. A working sandbox or a reachable API does not establish browser-task readiness.
+
+### Production Browser Runtime
+
+A browser on the user's computer does not replace server-side HTML preflight. Operators follow the deployed platform release:
+
+1. Check the Runtime Provider, compatible binding, plugin HTML validation Action and execution services. The current validation path uses `browser/playwright-1.61/v1` and the `sandbox-browser` execution pool.
+2. Deploy a supported isolated Provider. For OCI images, provision the immutable digest from the release's runtime inventory and verify execution-node architecture and resource requirements.
+3. After deployment or restart, inspect each replica's loaded bindings, Action health and task execution. An image pull or a successful API health check does not establish business-flow readiness.
+4. Create a new Hotel operations HTML draft, confirm successful saving, then reopen, filter and refresh. Opening an old dashboard does not verify a new save.
+
+Do not enable production support by setting `NODE_ENV=development`, running Quickstart's `--build-browser`, or disabling preflight. If there is no browser configuration control, operators deploy the runtime; organization users should not enter server paths or image digests.
+
+Release-specific build, image validation and binding maintenance are covered by the [platform Runtime Suite guide](https://github.com/xpert-ai/xpert/blob/main/packages/sandbox-runtime/README.md) and the [xpert-data production administrator guide](https://github.com/xpert-ai/xpert-data/blob/main/packages/live-dashboard/docs/production-admin.mdx) (Chinese). Operators should use the documentation corresponding to the deployed release.
+
+### Existing local development or test environments
+
+Xpert versions with native supervision can run the base Browser Runtime in development/test mode on macOS in a logged-in GUI session, without migrating a native API to a Linux container. Follow the [host local runtime guide](https://github.com/xpert-ai/xpert/blob/main/packages/sandbox-runtime/README.md#local-verification) to check the actual version, dependencies and runtime health. This option is limited to local development or testing; production uses the isolated Provider workflow above. If no platform exists, start with the [separate local Quickstart](./install#start-a-separate-evaluation-environment).
+
+## 4. Add capabilities for business sources
+
+| Source | Administrator preparation | User entry |
+| --- | --- | --- |
+| PostgreSQL | Platform PostgreSQL driver, `@xpert-ai/plugin-analytics-postgres` and a read-only account | Add data → Data sources |
+| MySQL / Doris | `@xpert-ai/plugin-mysql`, `@xpert-ai/plugin-analytics-mysql` and a read-only account | Add data → Data sources |
+| REST | `@xpert-ai/plugin-analytics-rest`, an OpenAPI toolset and approved read-only operations | Select an authorized connection in Add data or chat |
+| MCP | `@xpert-ai/plugin-analytics-mcp`, an accessible toolset and approved read-only tools | Select an authorized connection in Add data or chat |
+| Data Xpert ontology | `@xpert-ai/plugin-analytics-data-xpert`, an Integration, published resources, Assistant bindings and viewer policies | Settings → Integrations → data-xpert Analytics, then Assistant discovery |
+| Workspace Script | `@xpert-ai/plugin-analytics-workspace-script`, WorkspaceScriptDataset middleware and a compatible Compute Runtime | Assistant registration and preview of a script dataset |
+
+Database drivers and analytics adapters are separate dependencies. The basic hotel example needs no ontology system, business database or Compute Runtime. Online examples also require working WebTools search and page access; external MCP connections need separate configuration.
+
+## 5. Initialize and hand over the app
+
+1. The organization application maintainer follows [first-use setup](./install#initialize-the-application-and-assistant) and confirms the entry Assistant is published.
+2. Complete the [hotel checks](./install#verify-filtering-refresh-and-reopening), recording plugin loading, application readiness and actual draft saving separately.
+3. Use [Access and application maintenance](/en/ai/applications/app-guide/access-and-updates) to grant members use of the published Assistant. Add configuration maintainers to the workspace separately. Initialization does not automatically grant use to the whole organization.
+4. Check Project membership and source access, then complete a task as an actual user. The initializer's access does not establish access for everyone else.
+5. Provide the platform entry, enabled source types, user guide and support contacts. Keep secrets and internal runtime receipts in protected operational records.
+
+For ongoing maintenance, see [Application upgrades](./upgrades). Diagnose setup failures through [Troubleshooting](./troubleshooting), without deleting existing Projects or resetting business data.

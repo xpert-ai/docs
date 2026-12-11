@@ -1,0 +1,69 @@
+---
+title: "Application upgrades and maintenance"
+description: "Update plugins, installed Assistants and resources separately, resolve conflicts, and verify existing dashboards and new authoring."
+---
+
+This page is for an initialized OpenXpertData application. For a first deployment, start with [Administrator preparation](./admin-setup) and [First use](./install). Before upgrading, identify the original platform, business organization, app, Assistant and Project, and record current versions. Reuse existing resources instead of creating a same-name app as an upgrade workaround.
+
+## Identify what is being updated
+
+| Object | Owner | Completion evidence |
+| --- | --- | --- |
+| Host and Runtime | Platform operator | Required capabilities and execution environments are available |
+| Native plugins | Default tenant super administrator | Target versions are loaded and activation or restart has completed |
+| Installed app and Assistant | Organization maintainer with application update permission | Update completed; templates, skills and dependencies are ready; the Assistant is published |
+| Example and template resources | User with authoring permission | The selected version can be prepared in the current conversation |
+| Business dashboard | Project author and manager | Draft saved, then publication separately confirmed after review |
+
+A plugin update does not prove an installed Assistant adopted the new template. Application updates publish Assistant configuration, not users' business dashboards. New examples and templates do not overwrite existing work.
+
+## 1. Update dependencies and plugins
+
+1. Read the target release notes. Operators confirm host and runtime compatibility and verify a new HTML draft save in an appropriate validation environment first.
+2. Follow the [plugin installation steps](./admin-setup#installation-steps) for Live Dashboard, Analytics Files, WebTools and the source adapters in use. Older environments may lack WebTools, which the current authoring template requires.
+3. Update the selected packages in the Default tenant's tenant scope, preserving configuration. Wait for background application or complete the required restart, then check each replica's running versions.
+4. Synchronize version pins in deployment manifests and refresh app details to check dependencies. Resolve pending restarts or outdated replicas before proceeding.
+
+## 2. Update and publish the installed authoring Assistant
+
+1. Return to the original business organization and open **Explore → Live Dashboard**, confirming the existing app.
+2. A maintainer checks for a pending **Assistant configuration draft**. Review and publish changes that should be retained through the normal workflow, or handle a draft after confirming it is unnecessary. This is separate from Project dashboard drafts; do not delete dashboard drafts to upgrade the app.
+3. Select **Update application**. The process updates templates and skills in place, refreshes dependencies and publishes the Assistant while preserving instance configuration. Still compare custom prompts, models and middleware before and after; arbitrary customizations are not guaranteed to merge without conflicts.
+4. Watch template and skill preparation, draft readiness, dependency refresh and publication until **Update completed**. Progress persists when you leave the page; return to the same app instead of creating another instance.
+5. For an **Interrupted update**, retain the specific error, repair missing resources or permissions, then select **Continue update**. If the template or draft changed, resolve the conflict before overwriting later edits.
+6. Open the updated Assistant in a new conversation, select the original Project, and check skill reading, file access and dashboard tools. Verify search and page fetching separately for online tasks.
+
+If the update control is absent, check the organization and maintainer permissions, then ask an administrator to verify host support. Regular users receive capabilities through application updates rather than manually wiring middleware nodes. See [Access and application maintenance](/en/ai/applications/app-guide/access-and-updates) for general template maintenance and member authorization.
+
+## 3. Update example and template resources
+
+- **Start this task** or **Use template** prepares the current plugin's bundled, pinned resource version. An identical installed version is reused; content conflicts are not silently overwritten. Users still send the prepared request.
+- Import your own migration packages through resource management. Review new, reused and conflicting resources before confirming. Imported resources are private by default; import neither installs external connectors nor grants business-data access.
+- Explicitly selected historical resource versions remain pinned. New recipes do not rewrite dashboards. To adopt a new design, open the exact dashboard, request changes and review the saved draft.
+
+The built-in hotel example needs no prior ZIP export or import. See [Assets, examples and templates](./assets) for the distinction between resource ZIPs and dashboard ZIPs.
+
+## 4. Resume after interruption or conflict
+
+After a network interruption, reopen the same app to inspect progress. Completed steps persist. When the outcome is uncertain, check state before using the provided resume control.
+
+| Symptom | Action |
+| --- | --- |
+| Plugin is installed but activation or restart is pending | Operators complete deployment and verify running versions |
+| Update reports an existing Assistant draft | A maintainer reviews configuration changes before updating |
+| Update is interrupted by missing resources or permissions | Repair the reported prerequisite and resume the same application update |
+| Template or draft changed during the update | Check versions and differences before overwriting later edits |
+| Update completed but tools are outdated | Check the published Assistant, template and skills, then verify in a new conversation |
+| HTML saving fails | Distinguish runtime availability, Action package errors and page errors using [Troubleshooting](./troubleshooting) |
+
+For uncertain dashboard saves, inspect existing receipts and Asset Library before retrying to avoid duplicate work. Do not broaden permissions or clear application data to bypass a failure.
+
+## 5. Verify the upgrade
+
+1. Open a pre-upgrade dashboard and confirm its original Project, content and sources remain intact.
+2. Run the [hotel checks](./install#verify-filtering-refresh-and-reopening) in a verification Project, confirming 720 / 360 / 120 bookings, filters, refresh and reopening.
+3. Make a small change to an approved test dashboard and confirm it saves to the same dashboard's draft. A manager still reviews and confirms publication.
+4. If delivery includes account sharing, verify viewing, filters and refresh as an actual recipient. For tokens or embedding, separately perform the [sharing guide's](./sharing) signed-out, embedding and revocation checks.
+5. Record plugin loading, Assistant publication, access to old dashboards and new authoring separately. Mark untested sources or sharing methods as unverified.
+
+Report the time, platform and entry point, plugin versions, application state and redacted original error. Historical acceptance or source tests do not replace verification of this deployment.

@@ -1,7 +1,28 @@
 ---
 title: "Dashboard troubleshooting"
-description: "Resolve generation, save, chart, filter, version and sharing problems."
+description: "Resolve installation, app initialization and upgrades, along with dashboard generation, saving, filters, versions and sharing."
 ---
+
+## Installation, initialization or application update fails
+
+Check the platform address, account, business organization and current Project before permissions and dependencies. Plugins are installed in the Default tenant's tenant scope, while application initialization uses the business organization. Successful sign-in does not establish the correct operation scope. See [Administrator preparation](./admin-setup) and [Application upgrades](./upgrades).
+
+| Symptom | Owner and next step |
+| --- | --- |
+| Live Dashboard is missing from Explore | A platform administrator verifies that Live Dashboard, Analytics Files and WebTools are loaded and host-compatible, then refreshes the catalog |
+| System plugin cannot be installed in the current scope | A super administrator switches to the Default tenant's tenant scope; do not try an unrelated business organization |
+| Installation is recorded but restart or background application is pending | Operators finish activation or deployment and inspect every replica's running version; the installation record is not proof of loading |
+| Contact administrator or initialization access denied | Confirm the organization, then ask an organization administrator with initialization permission |
+| No primary model is available | A model administrator configures the provider and primary model and verifies the connection; basic dashboards do not need an embedding model |
+| Initialization failed or repair is needed | Keep the specific error, repair the missing plugin, model or resource, then repair or resume the same app |
+| Update application is missing | Check business organization, maintainer permission and host support; do not delete and recreate the Assistant |
+| Update reports a draft or conflict | A maintainer reviews the Assistant configuration draft and template differences before continuing; do not delete Project dashboard drafts |
+| Application update was interrupted | Reopen the same app, inspect completed steps, fix the specific error and select Continue update |
+| Dashboard or web tools remain missing after upgrade | Check that the installed Assistant was updated and published and its skills are ready; verify in a new conversation |
+| The Assistant chats but cannot read or write files | Check the Project, skills, Sandbox and file storage; an administrator repairs them and verifies small-file access |
+| Built-in example preparation reports a version conflict | Preserve the preflight error and inspect pinned resource versions and content; do not overwrite different content under the same version |
+
+After a network interruption or uncertain save, inspect the same task's progress, receipts and existing assets before retrying. Do not bypass failure by creating a duplicate app, broadening permissions or clearing data.
 
 ## The Assistant did not create a dashboard
 
@@ -13,7 +34,7 @@ If the Assistant asks for a metric definition, period or target source, provide 
 
 Writing a file is only one step. HTML must pass page checks and be saved as a dashboard draft. Ask the Assistant to address the error and complete the save, then check the actual draft rather than only the reply text.
 
-- For `DASHBOARD_HTML_VALIDATION_UNAVAILABLE`, preserve the full cause. `RUNTIME_UNBOUND` means a compatible Browser Runtime binding is missing. `ACTION_INVALID` identifies a plugin Action package problem requiring repair or redeployment; rewriting HTML cannot fix it. An administrator should inspect the selected deployment's Runtime Provider, binding and execution services. See [Sandbox Jobs and Browser Runtime](/en/ai/plugin/sandbox-jobs).
+- For `DASHBOARD_HTML_VALIDATION_UNAVAILABLE`, preserve the full cause. `RUNTIME_UNBOUND` means a compatible Browser Runtime binding is missing. `ACTION_INVALID` identifies a plugin Action package problem requiring repair or redeployment; rewriting HTML cannot fix it. An administrator should inspect the selected deployment's Runtime Provider, binding and execution services. Start with [Production runtime preparation](./admin-setup#production-browser-runtime); see [Sandbox Jobs and Browser Runtime](/en/ai/plugin/sandbox-jobs) for execution details.
 - If the model reports that thinking mode rejects `tool_choice` set to `required` or an object, check whether the model and its current mode support forced tool calls.
 
 A saved draft is not a new formal version. You must select **Publish draft** and confirm. If a card is missing after a successful save, search Asset Library to reopen it.
@@ -88,4 +109,4 @@ If retries continue, share the turn's error and requested changes. Administrator
 
 ## What to report
 
-Provide reproduction steps, dashboard name, source, draft/formal-version status, selected filters, the error and its time. Avoid including database passwords, API tokens or full sensitive datasets in screenshots or chat. An administrator can inspect tool calls, save records, permissions and runtime availability.
+Provide the platform address, reproduction steps, dashboard name, source, draft/formal-version status, selected filters, original error and its time. For setup or upgrade issues, also include plugin versions, app state and completed steps. Avoid including database passwords, API tokens or full sensitive datasets in screenshots or chat. An administrator can inspect tool calls, save records, permissions and runtime availability.

@@ -27,6 +27,18 @@ Visitors must sign in. Selection grants only a read-only entry to the published 
 
 Changing recipients, expiry or version policy replaces the link and invalidates the previous one. Repeating the same configuration reuses the existing link. Unsaved form changes do not alter the **Active link policy**.
 
+### When private analytics definitions need organization access
+
+If the published dashboard uses private analytics definitions you own, a compatible host lists dependencies requiring authorization in the sharing panel. Review them, select **Also make the listed data definitions available to organization members**, then **Authorize and enable sharing**. Selecting the checkbox alone does not save permissions.
+
+This grants organization visibility to the listed definitions across **all their versions**, even if the dashboard audience is specific people. Viewers still need upstream file, Project, database or ontology access. Dependencies owned by others or unsupported for sharing need their owners' attention. If an older host lacks this control, do not assume private dependencies have been authorized.
+
+Definition authorization and link creation are separate operations. If authorization succeeds but link creation fails, the confirmed definition grants are not automatically rolled back; inspect state before retrying. Revoking the dashboard link also does not revoke organization visibility on definitions. Owners change that visibility separately in analytics-definition management when needed.
+
+### Verify as an actual recipient
+
+After enabling account sharing, ask an actual recipient to sign in and check the page, filters and refresh. The creator's own access does not verify recipient access. Query again after source permissions are repaired, and verify subsequent access is denied after revocation. Signed-out token and embedding checks follow below.
+
 ### Versions and data freshness
 
 | Policy | Behavior |
@@ -83,7 +95,7 @@ Use the complete token link copied at creation as the iframe `src`. This example
 
 - `SHARE_ID` in the path identifies the share record. The value after `#token=` is the credential. Both are required.
 - Preserve `#token=...`; do not change it to `?token=...`. Copying only the portion before `#` loses the credential.
-- Embedding supports standard charts and custom HTML dashboards. HTML dashboards still need the save and publication preflight described in [Installation](./install).
+- Embedding supports standard charts and custom HTML dashboards. HTML dashboards still require the Browser Runtime described in [Administrator preparation](./admin-setup#production-browser-runtime) and must pass save and publication preflight.
 - The complete link appears in the embedding page. Anyone who obtains it can access or forward it. Use account sharing when access must be tied to named people.
 
 First open the complete link in a fresh window without signing in. Check charts, filters and refresh before placing it in the target page. Finally, verify that missing-token and revoked links cannot load a new page.

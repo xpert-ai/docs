@@ -1,6 +1,6 @@
 ---
-title: "Install and get started"
-description: "Choose an existing app, administrator setup or a separate evaluation environment, initialize OpenXpertData and create your first HTML dashboard with bundled data."
+title: "First use"
+description: "Enter a prepared app, choose your organization, model and Project, and create and verify your first dashboard with Hotel operations. Includes a separate local Quickstart."
 ---
 
 OpenXpertData runs on Xpert Platform. This documentation's **Data** tab covers the application; its platform entry is still named **Live Dashboard**, with **Live Dashboard Assistant** as the authoring entry.
@@ -12,38 +12,66 @@ Start with **Explore examples → Analysis & insights → Hotel operations**. Th
 | Your situation | Start here |
 | --- | --- |
 | You can enter Live Dashboard Assistant and its resources are ready | Select an organization and Project, then [run the hotel example](#generate-the-hotel-operations-dashboard) |
-| Xpert exists, but the app is missing, outdated or reports incomplete setup | An administrator [prepares plugins and runtimes](#install-or-update-on-an-existing-platform), then [initializes the app](#initialize-the-application-and-assistant) |
+| Xpert exists, but the app is not initialized or setup is incomplete | An administrator [prepares plugins and runtimes](./admin-setup), then [initializes or resumes setup](#initialize-the-application-and-assistant) |
+| The app is enabled and needs newer templates, skills or tools | Follow [Application upgrades and maintenance](./upgrades) for the existing app and verify it |
 | No platform exists, or you need a separate evaluation instance | [Start a local evaluation environment](#start-a-separate-evaluation-environment), then configure the model and app |
 
-Regular users can ask their administrator to complete installation. Reuse an app and model that are already ready.
+This page starts with using an existing platform. The separate local Quickstart and coding-agent installation instructions appear later on the page.
 
-## Install or update on an existing platform
+## Before you start
 
-First inspect existing accounts, organization, projects, models and runtimes, then add only what is missing. Start stopped services through their existing deployment procedure. A dashboard trial does not require another platform or a database reset.
+Confirm that you can sign in to the target organization, use a model with tool calling and access a Project where you can author. An administrator first completes [plugin, model, file and runtime preparation](./admin-setup), then grants members app and Project access. Reuse a ready app. If dependencies are missing or initialization is restricted, share the specific notice with your administrator. For an enabled app that needs an update, follow [Application upgrades and maintenance](./upgrades).
 
-A super administrator in the Default tenant installs or updates these system plugins through the host's supported workflow:
+## Initialize the application and Assistant
 
-| Plugin | Purpose |
+If the app is enabled, select **Open application** and continue at step 4 to choose a Project. Otherwise, an organization application maintainer with initialization permission completes the first three steps.
+
+1. Open the **application guide URL** printed by the launcher, or select **Explore → Live Dashboard** on an existing platform. Confirm the organization after login. If an older build does not return to app setup, select the organization and reopen the same URL.
+2. Under **Connect model**, choose an authorized, working primary model with tool calling. If none is available, ask the organization application maintainer to complete [model preparation](./admin-setup#2-prepare-a-model-for-the-organization) before continuing. Local evaluators can follow the same steps to configure their own model. No embedding model or knowledge base is required.
+3. If the app is not ready, open setup, confirm the organization and select **Apply to current organization**; some builds label this **Initialize** or **Enable**. Setup prepares the configuration workspace, installs the authoring template and dependencies, configures the primary model and publishes the Assistant. For an existing app, preserve customizations and add or update only the resources needed.
+4. Enter **Live Dashboard Assistant** and use the Project selector to choose a suitable existing Project or create an evaluation Project. Dashboards and files belong to that Project; the configuration workspace does not replace Project selection.
+5. Confirm Assistant tools, workspace file access and HTML preflight are available. Resolve specific missing-resource notices before sending an authoring request.
+
+The configuration workspace holds the Assistant, skills and application maintenance resources and is private by default. Projects hold business files and dashboards. Grant other members use of the entry Assistant through [Access and application maintenance](/en/ai/applications/app-guide/access-and-updates), checking Project and source permissions separately.
+
+| Application state | Next step |
 | --- | --- |
-| `@xpert-ai/plugin-live-dashboard` | Dashboard application, authoring tools, Workbench views and examples |
-| `@xpert-ai/plugin-analytics-files` | Discovery, filtering and aggregation of the bundled file data |
+| Not initialized | Confirm the organization and primary model, then initialize |
+| Configuration pending | Select **Continue configuration** and complete the reported requirements |
+| Initializing | Wait; return to the same app after leaving to inspect progress |
+| Enabled | Select **Open application** and choose a Project |
+| Initialization failed / repair needed | Keep the original error, resolve the specific cause and repair or resume the same app |
+| Contact administrator | Confirm the organization and ask an administrator with initialization permission to complete setup |
 
-Resolve each package's latest published stable version, confirm compatibility with the actual host, and record and install exact versions. Package versions may differ; matching SDK ranges alone does not prove that every feature works. Preserve configuration and skip updates when the target version is already loaded.
+Plugin loading, app readiness and dashboard saving are separate completion states. Publishing the authoring Assistant during setup does not publish user dashboards; those are saved as drafts first. If resources disappear after switching organizations, check organization and Project context before concluding that access is missing.
 
-Complete activation or restart when the install receipt requires it, then check the versions actually loaded. After an upgrade, also check app templates, Assistant tools and installed skills for required updates; updating a plugin does not replace existing skill copies. Preserve customizations instead of creating duplicate apps or Projects.
+## Generate the hotel operations dashboard
 
-Before authoring, prepare these capabilities:
+1. Select **Open views** in the Assistant. The default view is **Explore examples**; choose **Analysis & insights**.
+2. Find **Hotel operations** and select **Start this task**. The system prepares pinned resources and places the request and attachments in the composer; no manual ZIP build or import is required.
+3. Keep the bundled data, `reference.html` and `authoring-reference.json`, then send the request. The Agent uses the layout reference, verifies data and writes a new HTML dashboard.
+4. Wait for a successful draft save, then select **Open** on the result card to view it in a separate document tab in the platform Workbench.
 
-| Capability | Purpose and check |
+Starting an example prepares a conversation; it does not automatically send or publish a dashboard. The bookings are synthetic demo data. A standalone local HTML preview does not complete platform acceptance.
+
+## Verify filtering, refresh and reopening
+
+| Action | Expected result for the bundled hotel data |
 | --- | --- |
-| A model with tool calling | Reuse a working model; otherwise enter credentials and verify it in the platform's model settings |
-| Organization and Project access | Select a Project you can author in to determine where drafts and files belong |
-| Authoring sandbox and workspace file access | Let the Assistant read attachments, write the page and run verification tools |
-| Browser Runtime Provider with a healthy binding | Run HTML preflight; a reachable API does not prove browser-task readiness |
+| View all bookings | 720 bookings, 561 not cancelled, 22.1% cancellation rate |
+| Select **City Hotel** | 360 bookings, 281 not cancelled |
+| Also select channel **Direct** | 120 bookings, 94 not cancelled, estimated non-cancelled room charges of EUR 57,085 |
+| Refresh | Hotel and channel remain selected; unchanged data produces the same values |
+| Clear both filters | Return to all 720 bookings |
+| Close the document and reopen it from Asset Library (called My dashboards in older builds) | The same Project and saved dashboard, still an unpublished draft |
 
-The authoring sandbox and Browser Runtime serve different tasks. A working sandbox alone does not establish HTML preflight readiness. Configure the runtime supported by your existing host deployment. Xpert versions with native supervision can run the base Browser Runtime in development/test mode on macOS in a logged-in GUI session; this does not require migrating a native API into a Linux container. Production uses a supported isolated Provider. See the [host runtime guide](https://github.com/xpert-ai/xpert/blob/main/packages/sandbox-runtime/README.md#local-verification) for dependencies and verification, and check the actual host version and runtime health.
+Summaries cover all matching bookings; the example detail table shows at most 100 rows. Room charges are estimated from non-cancelled bookings, daily rates and nights, not actual revenue. Keep the Demo label. If values differ, inspect the bundled data version, query and filters.
 
-The hotel example needs only the two plugins listed above. Add database drivers, SQL Providers and other adapters when [connecting business data](./data-sources).
+Leave the result as a draft. Reopening uses the saved definition's default filters; it does not need to retain the previous temporary selection. Publish only after following [Edit and publish](./edit).
+
+## Move to your business data
+
+After the hotel example passes, use [files and other data sources](./data-sources), or ask the Agent to write [parameterized read-only SQL](./sql) against an authorized database. Configure the connection, driver and Provider first, then discover the schema, verify queries and save a new draft. Manage credentials in the platform. Keep demo data labeled, and verify metrics against a real source before using the result for business decisions.
 
 ## Start a separate evaluation environment
 
@@ -62,7 +90,7 @@ Before first start, use `XPERT_DATA_WEB_PORT` and `XPERT_DATA_API_PORT` to selec
 
 This local evaluation configuration uses privileged Docker mode for NsJail and is intended for a trusted machine. See the [xpert-data deployment guide](https://github.com/xpert-ai/xpert-data/blob/main/docs/deployment.md) for production isolation and deployment requirements.
 
-Quickstart uses a pinned baseline rather than automatically updating plugins. Once ready, check compatible versions as described above, synchronize plugin versions in the startup configuration and preserve existing secrets and data. Manage this environment with:
+Quickstart uses a pinned baseline rather than automatically updating plugins. Once ready, check compatible versions with [Administrator preparation](./admin-setup). If updates are needed, follow [Application upgrades and maintenance](./upgrades), synchronize plugin versions in the startup configuration and preserve existing secrets and data. Manage this environment with:
 
 ```sh
 node tools/quickstart.mjs status
@@ -72,43 +100,7 @@ node tools/quickstart.mjs stop
 
 `stop` preserves data; a later `start` reuses existing configuration. `status` checks API/Web reachability. Model execution, app initialization and example interactions still need verification. Existing platforms use their own status and log tools.
 
-## Initialize the application and Assistant
-
-1. Open the **application guide URL** printed by the launcher, or select **Explore → Live Dashboard** on an existing platform. Confirm the organization after login. If an older build does not return to app setup, select the organization and reopen the same URL.
-2. Verify the primary model in **Connect model** or the platform's model settings. Reuse a working model. No embedding model or knowledge base is required.
-3. If the application is not ready, select **Initialize**. Setup prepares the configuration workspace, installs the authoring template and dependencies, configures the primary model and publishes the Assistant. For an existing app, preserve customizations and add or update only the resources needed.
-4. Enter **Live Dashboard Assistant** and use the Project selector to choose a suitable existing Project or create an evaluation Project. Dashboards and files belong to that Project; the configuration workspace does not replace Project selection.
-5. Confirm Assistant tools, workspace file access and HTML preflight are available. Resolve specific missing-resource notices before sending an authoring request.
-
-Plugin loading, app readiness and dashboard saving are separate completion states. Publishing the authoring Assistant during setup does not publish user dashboards; those are saved as drafts first. If resources disappear after switching organizations, check organization and Project context before concluding that access is missing.
-
-## Generate the hotel operations dashboard
-
-1. Select **Open views** in the Assistant. The default view is **Explore examples**; choose **Analysis & insights**.
-2. Find **Hotel operations** and select **Start this task**. The system prepares pinned resources and places the request and attachments in the composer.
-3. Keep the bundled data, `reference.html` and `authoring-reference.json`, then send the request. The Agent uses the layout reference, verifies data and writes a new HTML dashboard.
-4. Wait for a successful draft save, then select **Open** on the result card to view it in a separate document tab in the platform Workbench.
-
-Starting an example prepares a conversation; it does not automatically send or publish a dashboard. The bookings are synthetic demo data. A standalone local HTML preview does not complete platform acceptance.
-
-## Verify filtering, refresh and reopening
-
-| Action | Expected result for the bundled hotel data |
-| --- | --- |
-| View all bookings | 720 bookings, 561 not cancelled, 22.1% cancellation rate |
-| Select **City Hotel** | 360 bookings, 281 not cancelled |
-| Also select channel **Direct** | 120 bookings, 94 not cancelled, estimated non-cancelled room charges of EUR 57,085 |
-| Refresh | Hotel and channel remain selected; unchanged data produces the same values |
-| Clear both filters | Return to all 720 bookings |
-| Close the document and reopen it from My dashboards or Asset Library | The same Project and saved dashboard, still an unpublished draft |
-
-Summaries cover all matching bookings; the example detail table shows at most 100 rows. Room charges are estimated from non-cancelled bookings, daily rates and nights, not actual revenue. Keep the Demo label. If values differ, inspect the bundled data version, query and filters.
-
-Leave the result as a draft. Reopening uses the saved definition's default filters; it does not need to retain the previous temporary selection. Publish only after following [Edit and publish](./edit).
-
-## Move to your business data
-
-After the hotel example passes, use [files and other data sources](./data-sources), or ask the Agent to write [parameterized read-only SQL](./sql) against an authorized database. Configure the connection, driver and Provider first, then discover the schema, verify queries and save a new draft. Manage credentials in the platform. Keep demo data labeled, and verify metrics against a real source before using the result for business decisions.
+After startup, return to [Initialize the application and Assistant](#initialize-the-application-and-assistant), then run Hotel operations and complete the checks.
 
 ## Installation with a coding agent
 
