@@ -648,61 +648,49 @@
                 "tab": "Tutorial",
                 "groups": [
                   {
-                    "group": "Default",
+                    "group": "Getting started",
                     "pages": [
-                      "en/ai/tutorial/assistant-everyday-chat",
+                      "en/ai/tutorial/tutorial",
                       "en/ai/tutorial/bosi-desktop-user-guide",
-                      "en/ai/tutorial/develop-with-bosi",
+                      "en/ai/tutorial/assistant-everyday-chat",
                       "en/ai/tutorial/feishu-calendar-connector",
-                      "en/ai/tutorial/workflow-and-agent",
-                      "en/ai/tutorial/develop-custom-agentic-app",
-                      "en/ai/tutorial/dockyard-workbench-plugin",
-                      "en/ai/tutorial/wechat-work-integration",
-                      "en/ai/tutorial/dingtalk-h5-app",
-                      "en/ai/tutorial/integrate-with-mcp-dify",
-                      "en/ai/tutorial/agentic-bi-end-to-end-analysis",
-                      "en/ai/tutorial/build-agentic-chatbi-from-scratch",
-                      "en/ai/tutorial/echarts-mcp-app",
-                      "en/ai/tutorial/project-group-single-vs-multi-agent",
-                      "en/ai/tutorial/chatkit-browser-extension",
-                      "en/ai/tutorial/tutorial"
+                      "en/ai/tutorial/chatkit-browser-extension"
                     ]
                   },
                   {
-                    "group": "Agentic Apps",
+                    "group": "Agent collaboration",
                     "pages": [
-                      "en/ai/tutorial/echarts-mcp-app",
-                      "en/ai/tutorial/doris-query-mcp-tutorial",
-                      "en/ai/tutorial/chatkit-browser-extension",
+                      "en/ai/tutorial/workflow-and-agent",
+                      "en/ai/tutorial/project-group-single-vs-multi-agent"
+                    ]
+                  },
+                  {
+                    "group": "AI-assisted coding",
+                    "pages": [
+                      "en/ai/tutorial/develop-with-bosi"
+                    ]
+                  },
+                  {
+                    "group": "Agentic app development",
+                    "pages": [
                       "en/ai/tutorial/develop-custom-agentic-app",
-                      "en/ai/tutorial/dockyard-workbench-plugin"
+                      "en/ai/tutorial/dockyard-workbench-plugin",
+                      "en/ai/tutorial/echarts-mcp-app",
+                      "en/ai/tutorial/doris-query-mcp-tutorial"
                     ]
                   },
                   {
                     "group": "Agentic BI",
                     "pages": [
-                      "en/ai/tutorial/agentic-bi-end-to-end-analysis",
-                      "en/ai/tutorial/build-agentic-chatbi-from-scratch"
+                      "en/ai/tutorial/build-agentic-chatbi-from-scratch",
+                      "en/ai/tutorial/agentic-bi-end-to-end-analysis"
                     ]
                   },
                   {
-                    "group": "Integrations",
+                    "group": "Third-party integrations",
                     "pages": [
                       "en/ai/tutorial/dingtalk-h5-app",
-                      "en/ai/tutorial/integrate-with-mcp-dify",
-                      "en/ai/tutorial/wechat-work-integration"
-                    ]
-                  },
-                  {
-                    "group": "Start Here",
-                    "pages": [
-                      "en/ai/tutorial/assistant-everyday-chat",
-                      "en/ai/tutorial/bosi-desktop-user-guide",
-                      "en/ai/tutorial/develop-with-bosi",
-                      "en/ai/tutorial/feishu-calendar-connector",
-                      "en/ai/tutorial/project-group-single-vs-multi-agent",
-                      "en/ai/tutorial/workflow-and-agent",
-                      "en/ai/tutorial/tutorial"
+                      "en/ai/tutorial/integrate-with-mcp-dify"
                     ]
                   }
                 ]
@@ -1611,59 +1599,49 @@
                 "tab": "教程",
                 "groups": [
                   {
-                    "group": "默认",
+                    "group": "快速入门",
                     "pages": [
-                      "zh-Hans/ai/tutorial/assistant-everyday-chat",
+                      "zh-Hans/ai/tutorial/tutorial",
                       "zh-Hans/ai/tutorial/bosi-desktop-user-guide",
-                      "zh-Hans/ai/tutorial/develop-with-bosi",
+                      "zh-Hans/ai/tutorial/assistant-everyday-chat",
                       "zh-Hans/ai/tutorial/feishu-calendar-connector",
-                      "zh-Hans/ai/tutorial/workflow-and-agent",
-                      "zh-Hans/ai/tutorial/develop-custom-agentic-app",
-                      "zh-Hans/ai/tutorial/dockyard-workbench-plugin",
-                      "zh-Hans/ai/tutorial/dingtalk-h5-app",
-                      "zh-Hans/ai/tutorial/integrate-with-mcp-dify",
-                      "zh-Hans/ai/tutorial/build-agentic-chatbi-from-scratch",
-                      "zh-Hans/ai/tutorial/project-group-single-vs-multi-agent",
-                      "zh-Hans/ai/tutorial/agentic-bi-end-to-end-analysis",
-                      "zh-Hans/ai/tutorial/echarts-mcp-app",
-                      "zh-Hans/ai/tutorial/chatkit-browser-extension",
-                      "zh-Hans/ai/tutorial/tutorial"
+                      "zh-Hans/ai/tutorial/chatkit-browser-extension"
                     ]
                   },
                   {
-                    "group": "智能体应用",
+                    "group": "智能体协作",
                     "pages": [
-                      "zh-Hans/ai/tutorial/echarts-mcp-app",
-                      "zh-Hans/ai/tutorial/doris-query-mcp-tutorial",
-                      "zh-Hans/ai/tutorial/chatkit-browser-extension",
+                      "zh-Hans/ai/tutorial/workflow-and-agent",
+                      "zh-Hans/ai/tutorial/project-group-single-vs-multi-agent"
+                    ]
+                  },
+                  {
+                    "group": "AI 编程与开发",
+                    "pages": [
+                      "zh-Hans/ai/tutorial/develop-with-bosi"
+                    ]
+                  },
+                  {
+                    "group": "智能体应用开发",
+                    "pages": [
                       "zh-Hans/ai/tutorial/develop-custom-agentic-app",
-                      "zh-Hans/ai/tutorial/dockyard-workbench-plugin"
+                      "zh-Hans/ai/tutorial/dockyard-workbench-plugin",
+                      "zh-Hans/ai/tutorial/echarts-mcp-app",
+                      "zh-Hans/ai/tutorial/doris-query-mcp-tutorial"
                     ]
                   },
                   {
                     "group": "Agentic BI",
                     "pages": [
-                      "zh-Hans/ai/tutorial/agentic-bi-end-to-end-analysis",
-                      "zh-Hans/ai/tutorial/build-agentic-chatbi-from-scratch"
+                      "zh-Hans/ai/tutorial/build-agentic-chatbi-from-scratch",
+                      "zh-Hans/ai/tutorial/agentic-bi-end-to-end-analysis"
                     ]
                   },
                   {
-                    "group": "集成",
+                    "group": "第三方集成",
                     "pages": [
                       "zh-Hans/ai/tutorial/dingtalk-h5-app",
                       "zh-Hans/ai/tutorial/integrate-with-mcp-dify"
-                    ]
-                  },
-                  {
-                    "group": "入门",
-                    "pages": [
-                      "zh-Hans/ai/tutorial/assistant-everyday-chat",
-                      "zh-Hans/ai/tutorial/bosi-desktop-user-guide",
-                      "zh-Hans/ai/tutorial/develop-with-bosi",
-                      "zh-Hans/ai/tutorial/feishu-calendar-connector",
-                      "zh-Hans/ai/tutorial/project-group-single-vs-multi-agent",
-                      "zh-Hans/ai/tutorial/workflow-and-agent",
-                      "zh-Hans/ai/tutorial/tutorial"
                     ]
                   }
                 ]

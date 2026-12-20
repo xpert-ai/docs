@@ -365,7 +365,24 @@ function findNamedItem(items, key, value) {
   return items.find((item) => item?.[key] === value) ?? null;
 }
 
-function mergeGroupsWithExistingConfig(generatedGroups, existingGroups) {
+// The order tree owns flat routes under this tab, even when a page moved,
+// was hidden, or was removed. Keep links outside that scope in their groups.
+function manualGroupPages(pages, groupedRoot) {
+  const kept = [];
+  for (const page of pages) {
+    if (typeof page === "string" && page.startsWith(groupedRoot) &&
+        !page.slice(groupedRoot.length).includes("/")) continue;
+    if (Array.isArray(page?.pages)) {
+      const children = manualGroupPages(page.pages, groupedRoot);
+      if (children.length) kept.push({ ...page, pages: children });
+    } else {
+      kept.push(page);
+    }
+  }
+  return kept;
+}
+
+function mergeGroupsWithExistingConfig(generatedGroups, existingGroups, groupedRoot) {
   const mergedGroups = [];
   const usedGroupNames = new Set();
   // Display-name casing can change (for example sdk -> Sdk -> SDK).
@@ -373,21 +390,22 @@ function mergeGroupsWithExistingConfig(generatedGroups, existingGroups) {
   const groupKey = (name) => name.trim().toLowerCase();
 
   for (const generatedGroup of generatedGroups) {
-    const existingGroup = findNamedItem(
-      existingGroups,
-      "group",
-      generatedGroup?.group
-    ) ?? (existingGroups ?? []).find(
+    const matches = (existingGroups ?? []).filter(
       (group) => typeof group?.group === "string" &&
         groupKey(group.group) === groupKey(generatedGroup.group)
     );
+    const existingGroup = findNamedItem(matches, "group", generatedGroup.group) ?? matches[0];
     usedGroupNames.add(groupKey(generatedGroup.group));
 
     if (existingGroup?.group) {
-      mergedGroups.push({
-        ...existingGroup,
-        ...generatedGroup,
-      });
+      const merged = { ...existingGroup, ...generatedGroup };
+      if (groupedRoot) {
+        const manual = matches.flatMap((group) =>
+          Array.isArray(group.pages) ? manualGroupPages(group.pages, groupedRoot) : []
+        );
+        merged.pages = [...new Set([...generatedGroup.pages, ...manual])];
+      }
+      mergedGroups.push(merged);
       continue;
     }
 
@@ -398,6 +416,11 @@ function mergeGroupsWithExistingConfig(generatedGroups, existingGroups) {
     const groupName = existingGroup?.group;
     if (typeof groupName !== "string" || !groupName) continue;
     if (usedGroupNames.has(groupKey(groupName))) continue;
+    if (groupedRoot && Array.isArray(existingGroup.pages)) {
+      const pages = manualGroupPages(existingGroup.pages, groupedRoot);
+      if (pages.length) mergedGroups.push({ ...existingGroup, pages });
+      continue;
+    }
     mergedGroups.push(existingGroup);
   }
 
@@ -408,11 +431,12 @@ function mergeTabsWithExistingConfig(generatedTabs, existingTabs) {
   const mergedTabs = [];
   const usedTabNames = new Set();
 
-  for (const generatedTab of generatedTabs) {
+  for (const { groupedRoot, ...generatedTab } of generatedTabs) {
     const existingTab = findNamedItem(existingTabs, "tab", generatedTab?.tab);
     const mergedGroups = mergeGroupsWithExistingConfig(
       generatedTab?.groups ?? [],
-      existingTab?.groups ?? []
+      existingTab?.groups ?? [],
+      groupedRoot
     );
 
     if (existingTab?.tab) {
@@ -482,6 +506,28 @@ function mergeProductsWithExistingConfig(generatedProducts, existingProducts) {
   return mergedProducts;
 }
 
+// A flat URL tree can have a curated sidebar shared by multiple languages.
+// Only consume visible files discovered in this locale, once per route.
+function groupRootPages(tab, definition, language, productSlug) {
+  const prefix = `${language}/${productSlug}/${tab.tabSlug}/`;
+  tab.groupedRoot = prefix;
+  const root = tab.groups.find((group) => group.groupSlug === DEFAULT_GROUP_SLUG);
+  if (!root) return;
+  const remaining = new Set(root.pages);
+  tab.groups = tab.groups.filter((group) => group !== root);
+  const addGroup = (slug, pages) => {
+    if (!pages.length) return;
+    const group = DISPLAY_NAME_OVERRIDES?.[language]?.[`${tab.tabSlug}/${slug}`]
+      ?? toDisplayName(slug, language);
+    tab.groups.push({ groupSlug: slug, group, pages });
+  };
+  for (const { slug, pages } of definition.groups) {
+    const routes = normalizeStringArray(pages).map((page) => prefix + page);
+    addGroup(slug, routes.filter((route) => remaining.delete(route)));
+  }
+  addGroup("more", [...remaining]);
+}
+
 // Compose topic tabs without moving published page URLs. Imported tabs become
 // a named group, with their existing subgroups retained below that group.
 function composeTopicTabs(tabs, productSlug, language) {
@@ -492,6 +538,9 @@ function composeTopicTabs(tabs, productSlug, language) {
   for (const definition of definitions) {
     const target = tabs.find((tab) => tab.tabSlug === definition.slug);
     if (!target) continue;
+    if (definition.groupRootPages) {
+      groupRootPages(target, definition, language, productSlug);
+    }
     for (const entry of definition.includeTabs ?? []) {
       const sourceIndex = tabs.findIndex((tab) => tab.tabSlug === entry.slug);
       if (sourceIndex < 0 || entry.slug === definition.slug) continue;

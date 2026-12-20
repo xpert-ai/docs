@@ -34,6 +34,20 @@ node generate-navigation.mjs --update-titles
 
 Pages with `sidebar_hidden: true` in frontmatter are kept as routable documents but skipped when generating `docs.json`. Use this for deprecated compatibility pages or pages placed manually in a different navigation tab, such as the standalone SDK guide.
 
+### AI tutorial learning paths
+
+Keep both languages under `{language}/ai/tutorial/`. With `groupRootPages` enabled,
+the AI tutorial tab in `navigation-order-tree.json` assigns each filename (without
+`.mdx`) to its first matching group. Missing translations and hidden pages are
+skipped. New visible pages appear under **More tutorials** until assigned.
+When a group also contains manual links to other sections, the generator
+keeps those links after the ordered tutorials, including links in subgroups.
+
+Use `display-name-overrides.json` for localized group names and `sidebarTitle`
+for short page labels. Keep both `tutorial.mdx` landing pages in sync. Preview
+with `node generate-navigation.mjs --dry-run` and update only the AI tutorial
+tabs in `docs.json` when changing this section.
+
 ## Run Locally with Docker
 
 Run the documentation site locally using Docker:

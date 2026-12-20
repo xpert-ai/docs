@@ -1,7 +1,7 @@
 ---
 title: 使用 xpert-skills 开发带 MCP 的 Doris 查询插件
+sidebarTitle: "Doris 查询插件"
 description: 理解业务查询插件如何复用 Doris 连接能力，通过平台发布 MCP 工具，并用 configSchema 声明和管理各实例的配置。
-sidebar_hidden: true
 ---
 
 开发一个带 MCP 功能的业务插件，需要把业务查询、连接配置和对外发布衔接起来。以 Doris 订单查询为例，插件负责定义“能查询什么、接受什么参数、返回什么结果”；Xpert 平台负责把这些能力发布为 MCP 服务，并提供鉴权、配置界面和调用管理。

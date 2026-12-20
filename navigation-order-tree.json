@@ -414,7 +414,55 @@
         },
         {
           "slug": "tutorial",
-          "groups": []
+          "groupRootPages": true,
+          "groups": [
+            {
+              "slug": "start",
+              "pages": [
+                "tutorial",
+                "bosi-desktop-user-guide",
+                "assistant-everyday-chat",
+                "feishu-calendar-connector",
+                "chatkit-browser-extension"
+              ]
+            },
+            {
+              "slug": "collaboration",
+              "pages": [
+                "workflow-and-agent",
+                "project-group-single-vs-multi-agent"
+              ]
+            },
+            {
+              "slug": "coding",
+              "pages": [
+                "develop-with-bosi"
+              ]
+            },
+            {
+              "slug": "apps",
+              "pages": [
+                "develop-custom-agentic-app",
+                "dockyard-workbench-plugin",
+                "echarts-mcp-app",
+                "doris-query-mcp-tutorial"
+              ]
+            },
+            {
+              "slug": "bi",
+              "pages": [
+                "build-agentic-chatbi-from-scratch",
+                "agentic-bi-end-to-end-analysis"
+              ]
+            },
+            {
+              "slug": "integrations",
+              "pages": [
+                "dingtalk-h5-app",
+                "integrate-with-mcp-dify"
+              ]
+            }
+          ]
         },
         {
           "slug": "system",

@@ -34,6 +34,32 @@ async function withFixture(pages, tabs, check) {
 
 const aiTabs = config => config.navigation.languages[0].products.find(product => product.product === 'AI').tabs;
 
+test('tutorial groups keep manual links without reviving moved or hidden pages', async () => {
+  const home = 'en/ai/tutorial/tutorial';
+  const coding = 'en/ai/tutorial/develop-with-bosi';
+  const hidden = 'en/ai/tutorial/archived';
+  const guide = 'en/ai/bosi/quickstart';
+  const related = { group: 'Related', icon: 'book', pages: ['en/ai/projects/overview'] };
+  await withFixture({
+    [`${home}.mdx`]: '---\ntitle: Tutorials\n---\n',
+    [`${coding}.mdx`]: '---\ntitle: Coding\n---\n',
+    [`${hidden}.mdx`]: '---\ntitle: Archive\nsidebar_hidden: true\n---\n',
+  }, [{
+    tab: 'Tutorial',
+    groups: [
+      { group: 'Getting started', icon: 'star', pages: [guide, coding, hidden, home] },
+      { group: 'Getting Started', pages: [guide, { ...related, pages: [home, ...related.pages] }] },
+    ],
+  }], async generate => {
+    const config = await generate();
+    assert.deepEqual(aiTabs(config)[0].groups, [
+      { group: 'Getting started', icon: 'star', pages: [home, guide, related] },
+      { group: 'AI-assisted coding', pages: [coding] },
+    ]);
+    assert.deepEqual(await generate(), config);
+  });
+});
+
 test('Knowledge imports existing library URLs and nested pipeline pages without duplicate tabs', async () => {
   const library = 'en/ai/knowledge-base/index';
   const pipeline = 'en/ai/knowledge-base/create-knowledge-base-via-pipeline/step-1';
